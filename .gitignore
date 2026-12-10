@@ -1,0 +1,18 @@
+# dependencies / build output
+node_modules/
+dist/
+.astro/
+
+# test output
+test-results/
+playwright-report/
+
+# secrets and private material: this repository is PUBLIC (see CLAUDE.md rule 6)
+.env
+.env.*
+*.pdf
+extracted/
+private/
+
+# OS / editor
+.DS_Store

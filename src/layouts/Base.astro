@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Learning in the words of home.' } = Astro.props;
+const fullTitle = title === 'KwetuWords' ? title : `${title} · KwetuWords`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Every page is noindex (CLAUDE.md rule 4). Do not block crawlers in robots.txt,
+         or this tag would never be read. -->
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">KwetuWords</a>
+        <nav aria-label="Main">
+          <a href="/about/">About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          KwetuWords is an independent early project. It is not connected to any government or ministry.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

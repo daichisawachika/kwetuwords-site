@@ -1,0 +1,275 @@
+:root {
+  --navy: #17214a;
+  --yellow: #ffb000;
+  --green: #0f9d8a;
+  --bg: #f4f6fb;
+  --text: #17214a;
+  --muted: #46507a;
+  --card: #ffffff;
+  --border: #d3d9ec;
+  --link: #17214a;
+  --focus: #17214a;
+  --header-bg: #17214a;
+  --header-text: #ffffff;
+  --brand: #ffb000;
+  --notice-bg: #fff4d6;
+  --badge-bg: #0f9d8a;
+  --badge-text: #17214a;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1230;
+    --text: #eef1fb;
+    --muted: #b4bcdd;
+    --card: #17214a;
+    --border: #2c3868;
+    --link: #ffb000;
+    --focus: #ffb000;
+    --header-bg: #101838;
+    --notice-bg: #3a2f0d;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  font-size: 100%;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+main {
+  flex: 1;
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 1.4em 0 0.5em;
+}
+
+h1 {
+  font-size: 1.9rem;
+  margin-top: 0.4em;
+}
+
+h2 {
+  font-size: 1.3rem;
+}
+
+h3 {
+  font-size: 1.1rem;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--yellow);
+  color: var(--navy);
+  padding: 12px 16px;
+  z-index: 10;
+  font-weight: 700;
+}
+
+.skip:focus {
+  left: 0;
+}
+
+.site-header {
+  background: var(--header-bg);
+  color: var(--header-text);
+}
+
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.site-header a {
+  color: var(--header-text);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+}
+
+.site-header a:focus-visible {
+  outline-color: var(--yellow);
+}
+
+.site-header .brand {
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 16px 0 24px;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.lead {
+  font-size: 1.15rem;
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.crumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  padding: 0;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.crumbs li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.crumbs li + li::before {
+  content: '/';
+  margin-right: 8px;
+  color: var(--muted);
+}
+
+.notice {
+  background: var(--notice-bg);
+  border-left: 6px solid var(--yellow);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 1.2em 0;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.cards {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1em;
+  display: grid;
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 56px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--green);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.card:hover {
+  border-color: var(--green);
+}
+
+.card strong {
+  font-size: 1.1rem;
+}
+
+.card .sub {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.badge {
+  display: inline-block;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  background: var(--yellow);
+  color: var(--navy);
+  font-weight: 700;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.button:focus-visible {
+  outline-color: var(--text);
+}

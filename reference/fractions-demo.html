@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amaqhezu fractions · KwetuWords</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--paper:#f4f6fb;--card:#fff;--ink:#17214a;--soft:#56607f;--line:#c9cfe2;--a:#ffb000;--b:#0f9d8a;--bad:#b3261e;--good:#0b7a4b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#10142a;--card:#1a2040;--ink:#eef0fb;--soft:#aab2d3;--line:#39426b;--a:#ffbe2e;--b:#2cc3ad;--bad:#ff8a80;--good:#58d39b}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#10142a;--card:#1a2040;--ink:#eef0fb;--soft:#aab2d3;--line:#39426b;--a:#ffbe2e;--b:#2cc3ad;--bad:#ff8a80;--good:#58d39b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:16px 16px 96px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+header{display:grid;gap:10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+h1,h2,p{margin:0}h1{font-size:2rem;line-height:1.1}h2{font-size:1.2rem}
+.xh,.en{display:block}.en{color:var(--soft);font-size:.82em;font-weight:400}
+body[data-lang="xh"] .en,body[data-lang="en"] .xh{display:none}body[data-lang="en"] .en{color:inherit;font-size:1em}
+button{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:6px 14px;min-height:44px;min-width:44px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{border-left:5px solid var(--a);padding:2px 12px;font-size:.9rem}
+.bar{display:flex;gap:2px;height:38px;border:2px solid var(--ink);border-radius:6px;padding:2px}
+.bar i{flex:1;min-width:0;background:var(--paper);border-radius:2px}
+.bar i.on,.on-fill{background:var(--a)}.bar i.two{background:var(--b)}
+.stack{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.fr{display:inline-grid;text-align:center;vertical-align:middle;font-weight:700;line-height:1.15;min-width:1.4em;font-variant-numeric:tabular-nums}
+.fr b:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.mx{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.sum{display:flex;gap:10px;align-items:center;justify-content:center;font-size:1.5rem;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.step output{min-width:2ch;text-align:center;font-weight:700;font-size:1.3rem}
+.step .row{flex-wrap:nowrap}
+svg{display:block;max-width:100%;margin:0 auto}
+svg .e{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}svg .f{fill:var(--a);stroke:var(--ink);stroke-width:1.5}
+svg .l{stroke:var(--ink);stroke-width:2;fill:none}svg text{fill:var(--ink);font-size:14px;font-weight:700;text-anchor:middle}
+.wall{display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}.course{display:flex;gap:2px}
+.brick{flex:1;min-width:0;padding:0;min-height:34px;border-radius:5px;font-size:.75rem}
+.brick.on{background:var(--a);border-color:var(--a);color:#17214a;font-weight:700}
+.big{font-size:1.15rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.groups{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.group{border:2px solid var(--ink);border-radius:8px;padding:6px;min-width:64px;min-height:48px;display:grid;grid-template-columns:repeat(3,14px);gap:4px;align-content:center;justify-content:center}
+.group.sh{background:color-mix(in srgb,var(--a) 45%,var(--card))}
+.group i{width:14px;height:14px;border-radius:50%;background:var(--ink)}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#opts button{font-size:1.3rem;padding:8px}
+#opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--card))}
+#opts button.wrong{border-color:var(--bad);text-decoration:line-through}
+#fb.ok{color:var(--good);font-weight:700}#fb.no{color:var(--bad)}
+table{width:100%;border-collapse:collapse}td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}td:last-child{color:var(--soft)}
+a{color:inherit}.small{font-size:.82rem;color:var(--soft)}
+.reviewing .xh[data-id]{outline:2px dashed var(--b);outline-offset:2px;cursor:pointer}
+.xh.fixed{background:color-mix(in srgb,var(--a) 30%,transparent)}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;background:var(--card);border:2px solid var(--ink);border-radius:14px 14px 0 0;padding:16px;display:grid;gap:10px}
+#sheet[hidden],#dump[hidden]{display:none}
+textarea{width:100%;font:inherit;color:inherit;background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-lang="both">
+<main>
+<header>
+  <h1 data-t="title"></h1>
+  <p data-t="sub"></p>
+  <div class="row" role="group" aria-label="Language">
+    <button data-l="both" aria-pressed="true">isiXhosa + English</button>
+    <button data-l="xh" aria-pressed="false">isiXhosa</button>
+    <button data-l="en" aria-pressed="false">English</button>
+  </div>
+  <p class="note" data-t="draft"></p>
+</header>
+
+<section>
+  <h2 data-t="s1"></h2>
+  <div class="sum" id="s1F"></div>
+  <div id="s1Pie"></div>
+  <p class="small" data-t="line"></p>
+  <div id="s1Line"></div>
+  <div id="s1Set"></div>
+  <div class="step"><div data-t="num"></div><div class="row"><button id="nm" aria-label="Numerator minus 1">−</button><output id="nv"></output><button id="np" aria-label="Numerator plus 1">+</button></div></div>
+  <div class="step"><div data-t="den"></div><div class="row"><button id="dm" aria-label="Denominator minus 1">−</button><output id="dv"></output><button id="dp" aria-label="Denominator plus 1">+</button></div></div>
+</section>
+
+<section>
+  <h2 data-t="s2"></h2>
+  <p data-t="s2p"></p>
+  <div class="wall" id="wall"></div>
+  <p class="big" id="wallOut" aria-live="polite"></p>
+  <h2 data-t="th"></h2>
+  <div id="hun"></div>
+  <div class="sum" id="hunF"></div>
+  <div class="row" style="justify-content:center"><button id="hm" aria-label="One tenth less">−</button><button id="hp" aria-label="One tenth more">+</button></div>
+</section>
+
+<section>
+  <h2 data-t="s3"></h2>
+  <p data-t="s3p"></p>
+  <div class="row" id="s3Pick"></div>
+  <div class="stack" id="s3B"></div>
+  <div class="sum" id="s3F"></div>
+  <button id="s3Next"></button>
+</section>
+
+<section>
+  <h2 data-t="s4"></h2>
+  <p data-t="s4p"></p>
+  <div class="stack" id="s4B"></div>
+  <div class="sum" id="s4F"></div>
+</section>
+
+<section>
+  <h2 data-t="s5"></h2>
+  <p data-t="s5p"></p>
+  <div class="row" id="s5Pick"></div>
+  <div class="groups" id="s5B"></div>
+  <div class="sum" id="s5F"></div>
+</section>
+
+<section>
+  <h2 data-t="prT"></h2>
+  <p id="score"></p>
+  <p class="big" id="qText"></p>
+  <div id="qPic"></div>
+  <div class="sum" id="qSum"></div>
+  <div id="opts"></div>
+  <p id="fb" aria-live="polite"></p>
+  <button id="next" hidden></button>
+</section>
+
+<section>
+  <h2 data-t="words"></h2>
+  <table><tbody id="gloss"></tbody></table>
+  <p class="small">Maths words: <a href="https://bua-lit.org.za/blog/multilingual-mathematics-dictionary-grade-r-6">Multilingual Mathematics Dictionary Grade R–6</a>, © Department of Arts and Culture (2013). Learning goals: CAPS Mathematics Grades 4–6. All sentences are AI-written. This is not a government site.</p>
+</section>
+
+<section>
+  <h2>For reviewers</h2>
+  <p class="small">Turn this on, tap any isiXhosa text with a dashed line, and write a better version. Then copy the list and send it to the site owner. Your notes stay in this browser.</p>
+  <div class="row"><button id="rev" aria-pressed="false">Fix the isiXhosa</button><button id="copy">Copy corrections (0)</button></div>
+  <textarea id="dump" rows="8" aria-label="Corrections" hidden></textarea>
+</section>
+</main>
+
+<div id="sheet" hidden role="dialog" aria-label="Suggest a correction">
+  <p class="small">Current text</p><p id="orig"></p>
+  <textarea id="fix" rows="3" aria-label="Your better version"></textarea>
+  <div class="row"><button id="save">Save</button><button id="cancel">Cancel</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const T={
+ title:["Amaqhezu","Fractions"],
+ sub:["iMathematika · iBanga 6","Mathematics · Grade 6"],
+ draft:["Idrafti ye-AI. IsiXhosa asikahlolwa.","AI draft. The isiXhosa is not checked yet."],
+ s1:["Amalungu alinganayo","Equal parts"],
+ line:["Umgca-manani","Number line"],
+ num:["Inyumareyitha","Numerator"],
+ den:["Idinomineyitha","Denominator"],
+ s2:["Amaqhezu alinganayo","Equivalent fractions"],
+ s2p:["Cofa isitena.","Tap a brick."],
+ th:["Isinye eshumini, isinye ekhulwini","Tenths and hundredths"],
+ s3:["Dibanisa, thabatha","Add and subtract"],
+ s3p:["Qala wenze iidinomineyitha zifane.","First, make the denominators the same."],
+ s4:["Inani elingumxube","Mixed numbers"],
+ s4p:["Qala ngamanani apheleleyo.","Start with the whole numbers."],
+ s5:["Iqhezu lenani","A fraction of a number"],
+ s5p:["Yahlula zibe ngamaqela alinganayo.","Share into equal groups."],
+ total:["Zizonke","Total"],
+ prT:["Zilolonge","Practise"],
+ q1:["Leliphi iqhezu?","Which fraction?"],
+ q2:["Leliphi elikhulu?","Which is bigger?"],
+ q3:["Leliphi inani elishiyiweyo?","Which number is missing?"],
+ add:["Dibanisa.","Add."],
+ sub_:["Thabatha.","Subtract."],
+ q6:["Zingaphi ezifakwe umbala?","How many are shaded?"],
+ ok:["Kulungile!","Correct!"],
+ no:["Zama kwakhona.","Try again."],
+ next:["Okulandelayo","Next"],
+ score:["Amanqaku","Score"],
+ again:["Qala kwakhona","Start again"],
+ words:["Amagama","Words"]
+};
+const bi=k=>`<span class="xh" lang="xh" data-id="${k}">${T[k][0]}</span><span class="en">${T[k][1]}</span>`;
+document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=bi(e.dataset.t));
+
+/* pictures */
+const fr=(n,d)=>`<span class="fr" role="img" aria-label="${n}/${d}"><b>${n}</b><b>${d}</b></span>`;
+const mx=(w,n,d)=>`<span class="mx">${w}${fr(n,d)}</span>`;
+const bar=(n,d,m=0,x=0)=>`<div class="bar" role="img" aria-label="${n+m} of ${d} parts shaded">${Array.from({length:d},(_,i)=>`<i class="${i<n?'on':i<n+m?'two':''}" ${x&&i>=n-x&&i<n?'style="background:repeating-linear-gradient(45deg,var(--a) 0 4px,var(--paper) 4px 8px)"':''}></i>`).join('')}</div>`;
+function pie(n,d){
+ const p=i=>{const t=i/d*2*Math.PI-Math.PI/2;return `${(60+54*Math.cos(t)).toFixed(2)} ${(60+54*Math.sin(t)).toFixed(2)}`};
+ return `<svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="circle, ${n} of ${d} parts shaded">${Array.from({length:d},(_,i)=>`<path class="${i<n?'f':'e'}" d="M60 60 L${p(i)} A54 54 0 0 1 ${p(i+1)} Z"/>`).join('')}</svg>`}
+function numline(n,d){
+ const x=i=>20+i*280/d;
+ return `<svg width="320" height="50" viewBox="0 0 320 50" role="img" aria-label="number line from 0 to 1, point at ${n} of ${d} steps"><path class="l" d="M20 18H300"/>${Array.from({length:d+1},(_,i)=>`<path class="l" d="M${x(i)} 11V25"/>`).join('')}<circle cx="${x(n)}" cy="18" r="8" class="f"/><text x="20" y="45">0</text><text x="300" y="45">1</text></svg>`}
+function dots(n,d){
+ const w=d*26;return `<svg width="${w}" height="26" viewBox="0 0 ${w} 26" role="img" aria-label="${n} of ${d} dots shaded">${Array.from({length:d},(_,i)=>`<circle cx="${13+i*26}" cy="13" r="10" class="${i<n?'f':'e'}"/>`).join('')}</svg>`}
+const groups=(d,a,per,show)=>Array.from({length:d},(_,i)=>`<div class="group ${i<a?'sh':''}" role="img" aria-label="group ${i+1}${i<a?', shaded':''}">${show?'<i></i>'.repeat(per):''}</div>`).join('');
+
+/* 1: three pictures of one fraction */
+let n=3,d=4;
+function s1(){n=Math.min(n,d);$('nv').textContent=n;$('dv').textContent=d;$('s1F').innerHTML=fr(n,d);$('s1Pie').innerHTML=pie(n,d);$('s1Line').innerHTML=numline(n,d);$('s1Set').innerHTML=dots(n,d)}
+$('nm').onclick=()=>{n=Math.max(0,n-1);s1()};$('np').onclick=()=>{n=Math.min(d,n+1);s1()};
+$('dm').onclick=()=>{d=Math.max(2,d-1);s1()};$('dp').onclick=()=>{d=Math.min(12,d+1);s1()};
+
+/* 2: wall and hundred square */
+const rows=[1,2,3,4,5,6,8,10];let pick={k:1,d:2};
+function wall(){
+ $('wall').innerHTML=rows.map(r=>{const hit=pick.k*r%pick.d===0?pick.k*r/pick.d:0;
+  return `<div class="course">${Array.from({length:r},(_,i)=>`<button class="brick ${i<hit?'on':''}" data-k="${i+1}" data-d="${r}" aria-label="${i+1}/${r}">${r===1?'1':'1/'+r}</button>`).join('')}</div>`}).join('');
+ $('wallOut').textContent=rows.filter(r=>pick.k*r%pick.d===0).map(r=>pick.k*r/pick.d+'/'+r).join(' = ')}
+$('wall').onclick=e=>{const b=e.target.closest('.brick');if(b){pick={k:+b.dataset.k,d:+b.dataset.d};wall()}};
+const square=k=>`<svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="hundred square, ${k} of 100 shaded">${Array.from({length:100},(_,i)=>`<rect x="${Math.floor(i/10)*18+1}" y="${i%10*18+1}" width="16" height="16" class="${i<k?'f':'e'}"/>`).join('')}</svg>`;
+let tens=3;
+function hun(){
+ $('hun').innerHTML=square(tens*10);
+ $('hunF').innerHTML=`${fr(tens,10)} = ${fr(tens*10,100)}`}
+$('hm').onclick=()=>{tens=Math.max(0,tens-1);hun()};$('hp').onclick=()=>{tens=Math.min(10,tens+1);hun()};
+
+/* 3: [sign, a, b, c, k] means a/b ± c/(b*k) */
+const ex3=[[1,1,4,1,2],[1,1,2,1,3],[-1,3,4,1,2]];let e3=0,st=0;
+function s3(){const[s,a,b,c,k]=ex3[e3],D=b*k,A=a*k,op=s>0?'+':'−';
+ $('s3Pick').innerHTML=ex3.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===e3}">${x[1]}/${x[2]} ${x[0]>0?'+':'−'} ${x[3]}/${x[2]*x[4]}</button>`).join('');
+ $('s3B').innerHTML=st===0?bar(a,b)+bar(c,D):st===1?bar(A,D)+bar(c,D):s>0?bar(A,D,c):bar(A,D,0,c);
+ $('s3F').innerHTML=st===0?`${fr(a,b)} ${op} ${fr(c,D)}`:st===1?`${fr(A,D)} ${op} ${fr(c,D)}`:`${fr(A,D)} ${op} ${fr(c,D)} = ${fr(A+s*c,D)}`;
+ $('s3Next').innerHTML=bi(st===2?'again':'next');mark()}
+$('s3Pick').onclick=e=>{const x=e.target.closest('button');if(x){e3=+x.dataset.i;st=0;s3()}};
+$('s3Next').onclick=()=>{st=(st+1)%3;s3()};
+
+/* 4: one worked mixed-number sum */
+const mixedPic=(w,n,d)=>`<div class="row" style="flex-wrap:nowrap">${Array.from({length:w},()=>`<div style="flex:1;min-width:0">${bar(d,d)}</div>`).join('')}<div style="flex:1;min-width:0">${bar(n,d)}</div></div>`;
+function s4(){
+ $('s4B').innerHTML=mixedPic(1,1,4)+'<div class="big">+</div>'+mixedPic(1,2,4)+'<div class="big">=</div>'+mixedPic(2,3,4);
+ $('s4F').innerHTML=`${mx(1,1,4)} + ${mx(1,1,2)} = ${mx(2,3,4)}`}
+
+/* 5: fraction of a number */
+const ex5=[[2,3,15],[3,4,20],[1,5,10]];let e5=0;
+function s5(){const[a,b,t]=ex5[e5],per=t/b;
+ $('s5Pick').innerHTML=ex5.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===e5}">${x[0]}/${x[1]} · ${x[2]}</button>`).join('');
+ $('s5B').innerHTML=groups(b,a,per,true);
+ $('s5F').innerHTML=`${fr(a,b)} · ${t} = ${a*per}`}
+$('s5Pick').onclick=e=>{const x=e.target.closest('button');if(x){e5=+x.dataset.i;s5()}};
+
+/* practice: every question has exactly one correct option */
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const any=a=>a[rnd(0,a.length-1)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+/* an option is {w,n,d}; d=0 means a plain whole number n */
+const val=o=>o.d?o.w+o.n/o.d:o.n;
+function choose(right,cands){
+ const out=[right];
+ for(const c of shuffle(cands)){if(out.length<4&&c.n>0&&c.d>=0&&c.w>=0&&!out.some(o=>Math.abs(val(o)-val(c))<1e-9))out.push(c)}
+ return shuffle(out)}
+const F=(n,d,w=0)=>({w,n,d});
+function make(type){
+ if(type===1){const D=any([3,4,5,6,8,10]),a=rnd(1,D-1),model=any(['pie','line','set']),right=F(a,D);
+  return{type,a,D,model,right,opts:choose(right,[F(D-a,D),F(a,D+1),F(a,D-a),F(a+1,D),F(a,D+2),F(a+1,D+2)])}}
+ if(type===2){let x,y;do{const b=any([2,3,4,5]),k=any([2,3]);x=F(rnd(1,b-1),b);y=F(rnd(1,b*k-1),b*k)}while(x.n*y.d===y.n*x.d);
+  const right=val(x)>val(y)?x:y;return{type,x,y,right,opts:shuffle([x,y])}}
+ if(type===3){const[b,k]=any([[2,2],[2,3],[2,4],[3,2],[3,3],[4,2],[4,3],[5,2],[10,10]]),a=rnd(1,b-1),right=F(a*k,0);
+  return{type,a,b,k,right,opts:choose(right,[F(a,0),F(a+k,0),F(a*k+1,0),F(a*k-1,0),F(b*k-a,0),F(a*k+2,0)])}}
+ if(type===4){const s=any([1,-1]),b=rnd(2,5),k=rnd(2,3),D=b*k,a=rnd(1,b-1),A=a*k,c=s>0?rnd(1,D-A-1):rnd(1,A-1),r=A+s*c,right=F(r,D);
+  return{type,s,a,b,c,k,right,opts:choose(right,[F(Math.abs(a+s*c),D),F(Math.abs(a+s*c),b+D),F(r+1,D),F(r-1,D),F(r,D+b),F(c,D),F(r+2,D),F(r+3,D),F(r,2*D)])}}
+ if(type===5){const w1=rnd(1,3),w2=rnd(1,2),b=rnd(2,4),k=2,D=b*k,a=rnd(1,b-1),A=a*k,c=rnd(1,D-A-1),W=w1+w2,r=A+c,right=F(r,D,W);
+  return{type,w1,w2,a,b,c,k,right,opts:choose(right,[F(a+c,b+D,W),F(a+c,D,W),F(r,D,W+1),F(r,D,W-1),F(r+1,D,W),F(r,D+b,W)])}}
+ const D=rnd(2,5),per=rnd(2,6),a=rnd(1,D-1),t=D*per,right=F(a*per,0);
+ return{type:6,a,D,per,t,right,opts:choose(right,[F(per,0),F(t-a*per,0),F(a,0),F(a*per+per,0),F(a*per+1,0),F(a*per-1,0)])}
+}
+const show=o=>o.d?(o.w?mx(o.w,o.n,o.d):fr(o.n,o.d)):o.n;
+let q,done=0,good=0,tried=false,type=1;
+const stack=x=>`<div class="stack">${x}</div>`;
+function picture(solved){
+ if(q.type===1)return q.model==='pie'?pie(q.a,q.D):q.model==='line'?numline(q.a,q.D):dots(q.a,q.D);
+ if(q.type===2)return solved?stack(bar(q.x.n,q.x.d)+bar(q.y.n,q.y.d)):'';
+ if(q.type===3)return q.b*q.k>20?stack(bar(q.a,q.b)+(solved?square(q.a*q.k):'')):stack(bar(q.a,q.b)+bar(solved?q.a*q.k:0,q.b*q.k));
+ if(q.type===4){const D=q.b*q.k,A=q.a*q.k;return solved?(q.s>0?bar(A,D,q.c):bar(A,D,0,q.c)):stack(bar(q.a,q.b)+bar(q.c,D))}
+ if(q.type===5)return stack(mixedPic(q.w1,q.a,q.b)+mixedPic(q.w2,q.c,q.b*q.k));
+ return `<div class="groups">${groups(q.D,q.a,q.per,solved)}</div>`}
+function scoreLine(){$('score').innerHTML=bi('score')+`<span class="big">${good} / ${done}</span>`}
+function ask(){q=make(type);tried=false;
+ const key=[0,'q1','q2','q3',q.s<0?'sub_':'add','add','q6'][q.type];
+ $('qText').innerHTML=bi(key);
+ $('qPic').innerHTML=picture(false);
+ $('qSum').innerHTML=q.type===3?`${fr(q.a,q.b)} = ${fr('?',q.b*q.k)}`:
+  q.type===4?`${fr(q.a,q.b)} ${q.s>0?'+':'−'} ${fr(q.c,q.b*q.k)} = ?`:
+  q.type===5?`${mx(q.w1,q.a,q.b)} + ${mx(q.w2,q.c,q.b*q.k)} = ?`:
+  q.type===6?`${fr(q.a,q.D)}<span>${bi('total')}</span><b>${q.t}</b>`:'';
+ $('opts').innerHTML=q.opts.map((o,i)=>`<button data-i="${i}">${show(o)}</button>`).join('');
+ $('fb').textContent='';$('fb').className='';$('next').hidden=true;scoreLine();mark()}
+$('opts').onclick=e=>{const x=e.target.closest('button');if(!x||!$('next').hidden)return;
+ const ok=Math.abs(val(q.opts[+x.dataset.i])-val(q.right))<1e-9;
+ if(!tried){done++;if(ok)good++;tried=true}
+ x.classList.add(ok?'right':'wrong');$('fb').className=ok?'ok':'no';$('fb').innerHTML=bi(ok?'ok':'no');
+ if(ok){$('qPic').innerHTML=picture(true);$('next').hidden=false}
+ scoreLine();mark()};
+$('next').onclick=()=>{type=type%6+1;ask()};
+
+/* words: from the dictionary */
+const words=[["iqhezu","fraction"],["inyumareyitha","numerator"],["idinomineyitha","denominator"],["amaqhezu alinganayo","equivalent fractions"],["amalungu alinganayo","equal parts"],["umgca-manani","number line"],["inani elingumxube","mixed number"],["isinye eshumini","tenth"],["isinye ekhulwini","hundredth"],["thelekisa","compare"],["dibanisa","add"],["thabatha","subtract"]];
+$('gloss').innerHTML=words.map(([x,e],i)=>`<tr><td><span class="xh" lang="xh" data-id="w${i}">${x}</span></td><td>${e}</td></tr>`).join('');
+/* the word list shows both columns in every language mode */
+$('gloss').querySelectorAll('.xh').forEach(s=>s.style.display='block');
+
+/* language and review */
+function lang(l){document.body.dataset.lang=l;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l))}
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lang(b.dataset.l));
+let fixes={},cur=null;
+try{fixes=JSON.parse(localStorage.getItem('amaqhezu-fixes-v2'))||{}}catch(e){}
+function mark(){document.querySelectorAll('.xh[data-id]').forEach(s=>s.classList.toggle('fixed',!!fixes[s.dataset.id]));$('copy').textContent=`Copy corrections (${Object.keys(fixes).length})`}
+$('rev').onclick=()=>{const on=document.body.classList.toggle('reviewing');$('rev').setAttribute('aria-pressed',on);$('rev').textContent=on?'Stop fixing':'Fix the isiXhosa';if(on&&document.body.dataset.lang==='en')lang('both');if(!on)$('sheet').hidden=true};
+document.addEventListener('click',e=>{
+ if(!document.body.classList.contains('reviewing'))return;
+ const s=e.target.closest('.xh[data-id]');if(!s)return;
+ e.preventDefault();e.stopPropagation();
+ cur={id:s.dataset.id,orig:s.textContent};$('orig').textContent=cur.orig;$('fix').value=fixes[cur.id]?.fix||cur.orig;$('sheet').hidden=false;$('fix').focus()},true);
+$('save').onclick=()=>{const v=$('fix').value.trim();if(v&&v!==cur.orig)fixes[cur.id]={orig:cur.orig,fix:v};else delete fixes[cur.id];
+ try{localStorage.setItem('amaqhezu-fixes-v2',JSON.stringify(fixes))}catch(e){}$('sheet').hidden=true;mark()};
+$('cancel').onclick=()=>$('sheet').hidden=true;
+$('copy').onclick=async()=>{const text=Object.entries(fixes).map(([id,f])=>`[${id}]\nnow: ${f.orig}\nbetter: ${f.fix}`).join('\n\n')||'No corrections yet.';
+ $('dump').value=text;$('dump').hidden=false;
+ try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied'}catch(e){$('dump').select();$('copy').textContent='Select the text below and copy'}};
+
+$('next').innerHTML=bi('next');
+wall();s1();hun();s3();s4();s5();ask();mark();
+</script>
+</body>
+</html>

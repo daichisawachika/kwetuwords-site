@@ -1,0 +1,29 @@
+{
+  "name": "kwetuwords",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Learning in the words of home. School materials in home languages, side by side with English.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "test": "vitest run",
+    "check:dist": "node scripts/check-dist.mjs",
+    "verify": "astro check && vitest run && astro build && node scripts/check-dist.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
