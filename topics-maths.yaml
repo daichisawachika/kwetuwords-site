@@ -1,0 +1,535 @@
+# KwetuWords: maths topics, skills and diagrams shared by every country.
+#
+# - A country's curriculum (curriculum/<country>/maths.yaml) chooses topics for each grade
+#   and gives the goals, the numbers and the teaching order. Nothing in this file is tied
+#   to one country, language or grade.
+# - A topic id is used in page URLs (/za/xh/maths/grade6/fractions/). Never rename one.
+# - A skill id is "<topic>.<skill>". Practice generators, diagrams and the practice
+#   sentences in each language are written per skill, so one generator serves every grade
+#   and country. The numbers it uses come from the curriculum ("params").
+# - check: auto = code can make questions with exactly one right answer.
+#          none = explanation, hands-on activity or discussion only (no generated questions).
+# - data: the skill needs word lists in the home language (content/<country>/<lang>/data/).
+# - params: the settings a curriculum may give for this topic. Units may also use the
+#   params of other topics whose skills they include.
+# - after: topics that are normally learnt first (used for "learn this first" links).
+
+subject: maths
+
+strands:
+  - id: number
+    title: Numbers and operations
+  - id: algebra
+    title: Patterns and algebra
+  - id: geometry
+    title: Shape and space
+  - id: measurement
+    title: Measurement
+  - id: data
+    title: Data and chance
+
+# Diagram components. Each is built once in code and reused by every unit.
+# Draw money, maps and objects as simple labelled shapes, not as copies of real images.
+models:
+  - {id: counters, title: Objects or dots to count, in a row or in groups}
+  - {id: ten-frame, title: Two rows of five boxes}
+  - {id: number-line, title: Number line with marks and jumps}
+  - {id: hundred-chart, title: Numbers 1 to 100 in rows of ten}
+  - {id: base-ten, title: Hundreds, tens and ones blocks}
+  - {id: place-value-chart, title: Columns for each place}
+  - {id: part-whole, title: A whole split into two parts}
+  - {id: groups, title: Equal groups and sharing}
+  - {id: array, title: Rows and columns of dots}
+  - {id: columns, title: Column layout for written calculations}
+  - {id: long-division, title: Layout for long division}
+  - {id: fraction-circle, title: Circle cut into equal parts}
+  - {id: fraction-bar, title: Bar cut into equal parts}
+  - {id: fraction-wall, title: Rows of fraction bars}
+  - {id: hundred-square, title: 10 by 10 grid for tenths, hundredths and percentages}
+  - {id: coins, title: Simple labelled coins and notes}
+  - {id: clock, title: Analogue and digital clock}
+  - {id: calendar, title: Month calendar}
+  - {id: timeline, title: Events in order on a line}
+  - {id: ruler, title: Ruler or tape measure}
+  - {id: scale, title: Balance or scale with a dial}
+  - {id: jug, title: Measuring jug}
+  - {id: thermometer, title: Thermometer}
+  - {id: grid, title: Square grid for drawing, area and moving shapes}
+  - {id: shape, title: 2-D shape}
+  - {id: angle, title: Angle between two arms}
+  - {id: solid, title: 3-D object}
+  - {id: net, title: Net of a 3-D object}
+  - {id: views, title: An object and its views from different sides}
+  - {id: map-grid, title: Map on a grid with references}
+  - {id: scene, title: Picture for position words}
+  - {id: shape-pattern, title: Pattern made of shapes}
+  - {id: flow-diagram, title: Input, rule and output}
+  - {id: table, title: Table of values or data}
+  - {id: tally, title: Tally marks}
+  - {id: pictograph, title: Pictograph}
+  - {id: bar-graph, title: Bar graph}
+  - {id: pie-chart, title: Pie chart}
+  - {id: chance, title: Coin, die or spinner}
+
+topics:
+  # ---------------------------------------------------------------- number
+  - id: counting
+    strand: number
+    title: Counting
+    models: [counters, ten-frame, number-line, hundred-chart]
+    params:
+      count_to: Count a group of objects up to this number
+      range: Count on and back in 1s between 0 and this number
+      skip: "Steps for counting, each with its upper limit, e.g. {2: 100, 5: 100}"
+      skip_backwards: Whether counting in steps also goes backwards (default true)
+    skills:
+      - {id: count-objects, title: Count a group of objects, check: auto}
+      - {id: estimate, title: Estimate how many, then count, check: none}
+      - {id: skip-count, title: Count on and back in steps, check: auto}
+
+  - id: number-names
+    strand: number
+    title: Reading and writing numbers
+    after: [counting]
+    models: [counters, hundred-chart]
+    params:
+      read_to: Read numbers up to this one
+      write_to: Write numbers up to this one
+      names_read_to: Read number names up to this one
+      names_write_to: Write number names up to this one
+    skills:
+      - {id: read, title: Match a number to a group of objects, check: auto}
+      - {id: write, title: Write the number for a group, check: auto}
+      - {id: words, title: Match a number to its name in the home language, check: auto, data: number-words}
+
+  - id: compare-order
+    strand: number
+    title: Comparing and ordering
+    after: [counting]
+    models: [counters, number-line]
+    params:
+      objects_to: Compare groups of up to this many objects
+      max: Compare and order numbers up to this one
+      ordinals_to: Ordinal numbers up to this position (0 = none)
+    skills:
+      - {id: compare-sets, title: Which group has more or fewer, check: auto}
+      - {id: compare, title: "Bigger, smaller or equal (>, <, =)", check: auto}
+      - {id: order, title: Put numbers in order, check: auto}
+      - {id: ordinals, title: "First, second, third ...", check: auto, data: ordinal-words}
+
+  - id: place-value
+    strand: number
+    title: Place value
+    after: [counting, number-names]
+    models: [base-ten, place-value-chart, number-line]
+    params:
+      max: Largest number used (Grades 1 to 3)
+      digits: Largest number of digits (Grade 4 and up)
+      round_to: Places to round to, e.g. [10, 100]
+      odd_even_to: Odd and even numbers up to this one
+      primes_to: Prime numbers up to this one
+    skills:
+      - {id: expand, title: Split a number into its places, check: auto}
+      - {id: digit-value, title: Say what a digit is worth, check: auto}
+      - {id: round, title: Round off a number, check: auto}
+      - {id: odd-even, title: Odd or even, check: auto}
+      - {id: primes, title: Prime numbers, check: auto}
+
+  - id: add-subtract
+    strand: number
+    title: Addition and subtraction
+    after: [counting, place-value]
+    models: [number-line, part-whole, base-ten, columns]
+    params:
+      max: Largest number or answer (Grades 1 to 3)
+      digits: Largest number of digits (Grade 4 and up)
+      bonds_to: Number bonds learnt by heart up to this number
+    skills:
+      - {id: bonds, title: Number bonds, check: auto}
+      - {id: add, title: Add, check: auto}
+      - {id: subtract, title: Subtract, check: auto}
+      - {id: missing-number, title: Find the missing number, check: auto}
+      - {id: estimate, title: Estimate by rounding, then calculate, check: auto}
+      - {id: multi-step, title: Several operations, with or without brackets, check: auto}
+      - {id: word-problem, title: Story sums, check: auto}
+
+  - id: multiplication
+    strand: number
+    title: Multiplication
+    after: [add-subtract]
+    models: [groups, array, number-line, columns]
+    params:
+      max: Largest answer (Grades 1 to 3)
+      tables: Times tables used, e.g. [2, 5]
+      factor_to: The other number goes up to this one (default 10)
+      a_digits: Digits in the first number (Grade 4 and up)
+      b_digits: Digits in the second number (Grade 4 and up)
+      multiples_to: Multiples up to this number
+    skills:
+      - {id: repeated-addition, title: Add the same number again and again, check: auto}
+      - {id: tables, title: Times tables, check: auto}
+      - {id: multiply, title: Multiply larger numbers, check: auto}
+      - {id: multiples, title: Multiples, check: auto}
+      - {id: properties, title: "Swap, group and split (commutative, associative, distributive)", check: auto}
+      - {id: ratio-rate, title: Compare amounts (ratio and rate), check: auto}
+      - {id: word-problem, title: Story sums, check: auto}
+
+  - id: division
+    strand: number
+    title: Division
+    after: [multiplication]
+    models: [groups, array, long-division]
+    params:
+      max: Largest number shared or grouped (Grades 1 to 3)
+      divisors: Numbers to divide by, e.g. [2, 5, 10]
+      remainders: Whether answers may have a remainder
+      dividend_digits: Digits in the number divided (Grade 4 and up)
+      divisor_digits: Digits in the number divided by (Grade 4 and up)
+      factors_to: Factors of numbers up to this one
+      prime_factors_to: Prime factors of numbers up to this one
+    skills:
+      - {id: share-group, title: Share equally or make equal groups, check: auto}
+      - {id: divide, title: Divide, check: auto}
+      - {id: remainders, title: Decide what to do with a remainder, check: auto}
+      - {id: factors, title: Factors, check: auto}
+      - {id: prime-factors, title: Prime factors, check: auto}
+      - {id: word-problem, title: Story sums, check: auto}
+
+  - id: fractions
+    strand: number
+    title: Fractions
+    after: [division]
+    models: [fraction-circle, fraction-bar, fraction-wall, number-line, counters, hundred-square]
+    params:
+      denominators: Denominators used, e.g. [2, 3, 4]
+      denominator_max: Largest denominator, when all up to it are used
+      unit_only: Only fractions with numerator 1
+      subtract: Whether subtraction is included
+      related: "Add and subtract when one denominator is a multiple of the other"
+      whole_answers: "Fractions of a whole number give whole-number answers only"
+    skills:
+      - {id: share, title: Share equally and name the parts, check: auto}
+      - {id: name, title: Name the fraction in a picture, check: auto}
+      - {id: count, title: Count on and back in fractions, check: auto}
+      - {id: compare, title: Compare and order fractions, check: auto}
+      - {id: equivalent, title: Equal fractions, check: auto}
+      - {id: add-sub, title: Add and subtract fractions, check: auto}
+      - {id: mixed, title: Add and subtract mixed numbers, check: auto}
+      - {id: of-number, title: A fraction of a whole number, check: auto}
+      - {id: division, title: Sharing gives a fraction, check: auto}
+      - {id: word-problem, title: Story sums, check: auto}
+
+  - id: decimals
+    strand: number
+    title: Decimal fractions
+    after: [fractions, place-value]
+    models: [place-value-chart, hundred-square, number-line]
+    params:
+      places: Number of decimal places
+      multiply_by: Multiply by these, e.g. [10, 100]
+    skills:
+      - {id: place-value, title: What each digit is worth, check: auto}
+      - {id: count, title: Count on and back in decimals, check: auto}
+      - {id: compare, title: Compare and order decimals, check: auto}
+      - {id: add-sub, title: Add and subtract decimals, check: auto}
+      - {id: multiply-10-100, title: Multiply by 10 and 100, check: auto}
+      - {id: from-fractions, title: Tenths and hundredths as decimals, check: auto}
+      - {id: word-problem, title: Story sums, check: auto}
+
+  - id: percentages
+    strand: number
+    title: Percentages
+    after: [fractions, decimals]
+    models: [hundred-square, fraction-bar]
+    params:
+      denominators: Fractions that can be changed to hundredths, e.g. [2, 4, 5, 10]
+    skills:
+      - {id: from-fractions, title: Fractions and decimals as percentages, check: auto}
+      - {id: of-number, title: A percentage of a whole number, check: auto}
+      - {id: same-number, title: "Fraction, decimal and percentage of the same number", check: auto}
+
+  - id: money
+    strand: number
+    title: Money
+    after: [add-subtract]
+    models: [coins]
+    params:
+      coins: Coins used (country currency)
+      notes: Notes used (country currency)
+      max_rand: Largest amount in the main unit
+      max_cents: Largest amount in the small unit
+      convert: Change between the main unit and the small unit
+    skills:
+      - {id: identify, title: Name coins and notes, check: auto}
+      - {id: totals, title: Add up amounts, check: auto}
+      - {id: change, title: Work out change, check: auto}
+      - {id: convert, title: Rands to cents and back, check: auto}
+
+  - id: mental-maths
+    strand: number
+    title: Mental maths
+    models: [number-line, hundred-chart]
+    params:
+      range: Numbers up to this one
+      more_less: "Say 1, 2, ... more or less, e.g. [1, 2, 10]"
+      facts_to: Add and subtract facts known by heart up to this number (0 = none)
+      tens_to: Add and subtract multiples of 10 up to this number (0 = none)
+      add_sub: "Add and subtract these place values in the head, e.g. [1, 10, 100]"
+      tables: Times tables known by heart, e.g. [2, 10]
+      tables_to: All times tables up to this one
+      times_powers: "Multiply by these in the head, e.g. [10, 100]"
+      times_digits: Digits in the number multiplied by 10, 100, ...
+    skills:
+      - {id: before-after, title: The number before and after, check: auto}
+      - {id: more-less, title: More or less than a number, check: auto}
+      - {id: facts, title: Add and subtract facts, check: auto}
+      - {id: times-facts, title: Multiplication and division facts, check: auto}
+      - {id: powers-of-ten, title: "Multiply by 10, 100, 1 000 ...", check: auto}
+
+  # --------------------------------------------------------------- algebra
+  - id: number-patterns
+    strand: algebra
+    title: Number patterns
+    after: [counting]
+    models: [number-line, hundred-chart, flow-diagram, table]
+    params:
+      max: Numbers up to this one (Grades 1 to 3)
+      steps: "Steps used, e.g. [2, 5, 10]"
+      rules: "Kinds of rule: constant-difference, constant-ratio, other"
+    skills:
+      - {id: extend, title: Continue a pattern, check: auto}
+      - {id: rule, title: Find the rule, check: auto}
+      - {id: input-output, title: Inputs and outputs in flow diagrams and tables, check: auto}
+      - {id: create, title: Make your own pattern, check: none}
+
+  - id: geometric-patterns
+    strand: algebra
+    title: Geometric patterns
+    models: [shape-pattern, flow-diagram, table]
+    params:
+      rules: "Kinds of rule: constant-difference, constant-ratio, other"
+    skills:
+      - {id: extend, title: Continue a shape pattern, check: auto}
+      - {id: rule, title: Find the rule, check: auto}
+      - {id: input-output, title: Inputs and outputs, check: auto}
+      - {id: create, title: Make your own pattern, check: none}
+      - {id: find, title: Patterns in nature and culture, check: none}
+
+  - id: number-sentences
+    strand: algebra
+    title: Number sentences
+    after: [add-subtract, multiplication]
+    models: [table]
+    params:
+      ops: "Operations used, e.g. [+, -, x, /]"
+    skills:
+      - {id: write, title: Choose the number sentence for a story, check: auto}
+      - {id: solve, title: Find the missing number, check: auto}
+      - {id: check, title: Check an answer by putting it back, check: auto}
+
+  # -------------------------------------------------------------- geometry
+  - id: position
+    strand: geometry
+    title: Position and direction
+    models: [scene, map-grid, grid]
+    params: {}
+    skills:
+      - {id: words, title: "Position words: behind, next to, left, right ...", check: auto}
+      - {id: directions, title: Follow directions, check: auto}
+      - {id: map, title: Read and draw simple maps, check: auto}
+      - {id: grid-reference, title: "Grid references like B3", check: auto}
+
+  - id: views
+    strand: geometry
+    title: Viewing objects
+    after: [objects-3d]
+    models: [views, solid]
+    params: {}
+    skills:
+      - {id: match, title: Match an object to its views, check: auto}
+
+  - id: shapes-2d
+    strand: geometry
+    title: 2-D shapes
+    models: [shape, grid, angle]
+    params:
+      shapes: Shapes named in this grade
+      angles: Kinds of angle named in this grade
+    skills:
+      - {id: name, title: Name a shape, check: auto}
+      - {id: sort, title: Sort shapes by a feature, check: auto}
+      - {id: sides, title: Count and describe sides, check: auto}
+      - {id: angles, title: Name and compare angles, check: auto}
+      - {id: draw, title: Draw shapes, check: none}
+
+  - id: objects-3d
+    strand: geometry
+    title: 3-D objects
+    models: [solid, net]
+    params:
+      objects: Objects named in this grade
+    skills:
+      - {id: name, title: Name an object, check: auto}
+      - {id: sort, title: "Sort objects: roll or slide, flat or curved", check: auto}
+      - {id: faces, title: "Faces, edges and vertices", check: auto}
+      - {id: nets, title: Match a net to an object, check: auto}
+      - {id: build, title: Build models, check: none}
+
+  - id: symmetry
+    strand: geometry
+    title: Symmetry
+    models: [shape, grid]
+    params: {}
+    skills:
+      - {id: find-line, title: Find lines of symmetry, check: auto}
+      - {id: complete, title: Complete the other half, check: auto}
+      - {id: fold, title: Fold paper to find symmetry, check: none}
+
+  - id: transformations
+    strand: geometry
+    title: Transformations
+    after: [shapes-2d, symmetry]
+    models: [grid, shape]
+    params: {}
+    skills:
+      - {id: compose, title: Make new shapes from shapes, check: auto}
+      - {id: tessellate, title: Tessellations, check: none}
+      - {id: move, title: "Slide, flip and turn (translation, reflection, rotation)", check: auto}
+      - {id: enlarge, title: Enlarge and reduce, check: auto}
+      - {id: describe, title: Describe patterns, check: none}
+
+  # ----------------------------------------------------------- measurement
+  - id: time
+    strand: measurement
+    title: Time
+    models: [clock, calendar, timeline]
+    params:
+      clock: "Clock times: hour, half, quarter, minute, second"
+      formats: "12h, 24h"
+      digital: Digital clocks too
+      calendar: "Count on a calendar in days, weeks, months"
+      intervals: "Units for working out how long: minutes, hours, days, ..."
+      time_zones: Time zone maps
+    skills:
+      - {id: sequence, title: Put events in order, check: auto}
+      - {id: days-months, title: Days of the week and months of the year, check: auto, data: calendar-words}
+      - {id: calendar, title: Read and count on a calendar, check: auto}
+      - {id: read-clock, title: Tell the time, check: auto}
+      - {id: convert-12-24, title: 12-hour and 24-hour time, check: auto}
+      - {id: intervals, title: How long something takes, check: auto}
+      - {id: time-zones, title: Time zones, check: auto}
+      - {id: history, title: Measuring time in the past, check: none}
+
+  - id: length
+    strand: measurement
+    title: Length
+    models: [ruler, number-line]
+    params:
+      units: "Units used: informal, mm, cm, m, km"
+      convert: "Pairs of units to convert, or any"
+      numbers: "Numbers in conversions: whole, fraction, decimal"
+      places: Decimal places in conversions
+    skills:
+      - {id: compare, title: "Compare: longer, shorter", check: auto}
+      - {id: measure, title: Measure and read a length, check: auto}
+      - {id: estimate, title: Estimate a length, check: none}
+      - {id: convert, title: Convert units, check: auto}
+      - {id: word-problem, title: Story sums, check: auto}
+
+  - id: mass
+    strand: measurement
+    title: Mass
+    models: [scale]
+    params:
+      units: "Units used: informal, g, kg"
+      convert: "Pairs of units to convert, or any"
+      numbers: "Numbers in conversions: whole, fraction, decimal"
+      places: Decimal places in conversions
+    skills:
+      - {id: compare, title: "Compare: heavier, lighter", check: auto}
+      - {id: measure, title: Measure with a balance, check: auto}
+      - {id: read-scale, title: Read a scale, check: auto}
+      - {id: convert, title: Convert units, check: auto}
+      - {id: word-problem, title: Story sums, check: auto}
+
+  - id: capacity
+    strand: measurement
+    title: Capacity and volume
+    models: [jug]
+    params:
+      units: "Units used: informal, ml, l, kl"
+      convert: "Pairs of units to convert, or any"
+      numbers: "Numbers in conversions: whole, fraction, decimal"
+      places: Decimal places in conversions
+    skills:
+      - {id: compare, title: Which holds more, check: auto}
+      - {id: measure, title: Count how many fill it, check: auto}
+      - {id: read-scale, title: Read a measuring jug, check: auto}
+      - {id: convert, title: Convert units, check: auto}
+      - {id: word-problem, title: Story sums, check: auto}
+
+  - id: temperature
+    strand: measurement
+    title: Temperature
+    models: [thermometer]
+    params:
+      negative: Temperatures below zero
+    skills:
+      - {id: read, title: Read a thermometer, check: auto}
+      - {id: difference, title: Difference between temperatures, check: auto}
+
+  - id: perimeter-area
+    strand: measurement
+    title: Perimeter, area and volume
+    after: [length, multiplication]
+    models: [grid, shape, solid]
+    params:
+      perimeter: "informal or units"
+      area: "tiles, squares or rule"
+      volume: "cubes or rule"
+    skills:
+      - {id: perimeter, title: Perimeter, check: auto}
+      - {id: area-count, title: Area by counting squares, check: auto}
+      - {id: area-rule, title: Area of squares and rectangles by a rule, check: auto}
+      - {id: volume-count, title: Volume by counting cubes, check: auto}
+      - {id: volume-rule, title: "Volume of a box: length x width x height", check: auto}
+      - {id: relationships, title: How perimeter and area are linked, check: none}
+
+  - id: measurement-history
+    strand: measurement
+    title: Measuring in the past
+    models: []
+    params: {}
+    skills:
+      - {id: read, title: How people measured long ago, check: none}
+
+  # ------------------------------------------------------------------ data
+  - id: data-handling
+    strand: data
+    title: Data handling
+    models: [tally, table, pictograph, bar-graph, pie-chart]
+    params:
+      draw: "Graphs learners draw: pictograph-1to1, pictograph-many, bar, double-bar"
+      read: "Graphs learners read: pictograph, bar, double-bar, pie"
+      measures: "mode, median"
+    skills:
+      - {id: sort, title: Sort objects into groups, check: auto}
+      - {id: collect, title: Collect data, check: none}
+      - {id: tally, title: Tally marks and tables, check: auto}
+      - {id: pictograph, title: Read a pictograph, check: auto}
+      - {id: bar-graph, title: Read a bar graph, check: auto}
+      - {id: pie-chart, title: Read a pie chart, check: auto}
+      - {id: mode-median, title: Mode and median, check: auto}
+      - {id: report, title: Write about data, check: none}
+
+  - id: probability
+    strand: data
+    title: Probability
+    after: [data-handling]
+    models: [chance, tally]
+    params:
+      experiments: "coin, die, spinner"
+      trials_max: Largest number of tries
+    skills:
+      - {id: outcomes, title: List the possible outcomes, check: auto}
+      - {id: experiment, title: Do an experiment and count the results, check: auto}
