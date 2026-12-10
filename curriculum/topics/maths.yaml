@@ -15,6 +15,7 @@
 # - after: topics that are normally learnt first (used for "learn this first" links).
 
 subject: maths
+title: Maths
 
 strands:
   - id: number
@@ -31,11 +32,11 @@ strands:
 # Diagram components. Each is built once in code and reused by every unit.
 # Draw money, maps and objects as simple labelled shapes, not as copies of real images.
 models:
-  - {id: counters, title: Objects or dots to count, in a row or in groups}
+  - {id: counters, title: "Objects or dots to count, in a row or in groups"}
   - {id: ten-frame, title: Two rows of five boxes}
   - {id: number-line, title: Number line with marks and jumps}
   - {id: hundred-chart, title: Numbers 1 to 100 in rows of ten}
-  - {id: base-ten, title: Hundreds, tens and ones blocks}
+  - {id: base-ten, title: "Hundreds, tens and ones blocks"}
   - {id: place-value-chart, title: Columns for each place}
   - {id: part-whole, title: A whole split into two parts}
   - {id: groups, title: Equal groups and sharing}
@@ -45,7 +46,7 @@ models:
   - {id: fraction-circle, title: Circle cut into equal parts}
   - {id: fraction-bar, title: Bar cut into equal parts}
   - {id: fraction-wall, title: Rows of fraction bars}
-  - {id: hundred-square, title: 10 by 10 grid for tenths, hundredths and percentages}
+  - {id: hundred-square, title: "10 by 10 grid for tenths, hundredths and percentages"}
   - {id: coins, title: Simple labelled coins and notes}
   - {id: clock, title: Analogue and digital clock}
   - {id: calendar, title: Month calendar}
@@ -54,7 +55,7 @@ models:
   - {id: scale, title: Balance or scale with a dial}
   - {id: jug, title: Measuring jug}
   - {id: thermometer, title: Thermometer}
-  - {id: grid, title: Square grid for drawing, area and moving shapes}
+  - {id: grid, title: "Square grid for drawing, area and moving shapes"}
   - {id: shape, title: 2-D shape}
   - {id: angle, title: Angle between two arms}
   - {id: solid, title: 3-D object}
@@ -63,13 +64,13 @@ models:
   - {id: map-grid, title: Map on a grid with references}
   - {id: scene, title: Picture for position words}
   - {id: shape-pattern, title: Pattern made of shapes}
-  - {id: flow-diagram, title: Input, rule and output}
+  - {id: flow-diagram, title: "Input, rule and output"}
   - {id: table, title: Table of values or data}
   - {id: tally, title: Tally marks}
   - {id: pictograph, title: Pictograph}
   - {id: bar-graph, title: Bar graph}
   - {id: pie-chart, title: Pie chart}
-  - {id: chance, title: Coin, die or spinner}
+  - {id: chance, title: "Coin, die or spinner"}
 
 topics:
   # ---------------------------------------------------------------- number
@@ -84,7 +85,7 @@ topics:
       skip_backwards: Whether counting in steps also goes backwards (default true)
     skills:
       - {id: count-objects, title: Count a group of objects, check: auto}
-      - {id: estimate, title: Estimate how many, then count, check: none}
+      - {id: estimate, title: "Estimate how many, then count", check: none}
       - {id: skip-count, title: Count on and back in steps, check: auto}
 
   - id: number-names
@@ -149,8 +150,8 @@ topics:
       - {id: add, title: Add, check: auto}
       - {id: subtract, title: Subtract, check: auto}
       - {id: missing-number, title: Find the missing number, check: auto}
-      - {id: estimate, title: Estimate by rounding, then calculate, check: auto}
-      - {id: multi-step, title: Several operations, with or without brackets, check: auto}
+      - {id: estimate, title: "Estimate by rounding, then calculate", check: auto}
+      - {id: multi-step, title: "Several operations, with or without brackets", check: auto}
       - {id: word-problem, title: Story sums, check: auto}
 
   - id: multiplication

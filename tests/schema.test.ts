@@ -1,93 +1,137 @@
 import { describe, expect, it } from 'vitest';
-import { languageMetaSchema, unitSchema } from '../src/lib/schema';
+import {
+  curriculumFileSchema,
+  curriculumTranslationSchema,
+  languageMetaSchema,
+  topicsFileSchema,
+  unitContentSchema,
+  wordsFileSchema,
+} from '../src/lib/schema';
+import { parseCurriculumYaml } from '../src/lib/yaml';
+import { curriculumFile, meta, sentence, topicsFile, translation, unitContent, wordsFile } from './fixtures';
 
-const sentence = (id: string, status: 'verified' | 'ai_written' = 'ai_written') => ({
-  id,
-  en: `en ${id}`,
-  local: `local ${id}`,
-  status,
+const ok = (schema: { safeParse: (v: unknown) => { success: boolean } }, value: unknown) => schema.safeParse(value).success;
+
+describe('content/<c>/<l>/meta.json', () => {
+  it('accepts the language info', () => expect(ok(languageMetaSchema, meta())).toBe(true));
+  it('rejects a wrong country code', () => expect(ok(languageMetaSchema, { ...meta(), country: 'ZA' })).toBe(false));
+  it('rejects unknown keys', () => expect(ok(languageMetaSchema, { ...meta(), flag: 'x' })).toBe(false));
 });
 
-const validUnit = () => ({
-  status: 'draft',
-  subject: 'mathematics',
-  grade: 6,
-  title: sentence('title'),
-  lessons: [{ type: 'meaning', heading: sentence('s1T'), body: sentence('s1P') }],
-  practice: ['name', 'compare'],
-  glossary: [{ id: 'w1', en: 'numerator', local: 'x', status: 'attested', source: 'dictionary' }],
-  sources: [{ id: 'dictionary', title: 'A dictionary', url: 'https://example.org/dictionary' }],
-});
-
-const messages = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
-  result.error?.issues.map((i) => i.message) ?? [];
-
-describe('languageMetaSchema', () => {
-  it('accepts the meta.json from the spec', () => {
-    const meta = { country: 'za', country_name: 'South Africa', language: 'xh', language_name: 'isiXhosa' };
-    expect(languageMetaSchema.safeParse(meta).success).toBe(true);
+describe('curriculum/topics/<subject>.yaml', () => {
+  it('accepts the fixture', () => expect(ok(topicsFileSchema, topicsFile())).toBe(true));
+  it('rejects a check other than auto or none', () => {
+    const file: any = topicsFile();
+    file.topics[0].skills[0].check = 'manual';
+    expect(ok(topicsFileSchema, file)).toBe(false);
   });
-
-  it('rejects bad codes and unknown keys', () => {
-    const meta = { country: 'za', country_name: 'South Africa', language: 'xh', language_name: 'isiXhosa' };
-    expect(languageMetaSchema.safeParse({ ...meta, country: 'ZA' }).success).toBe(false);
-    expect(languageMetaSchema.safeParse({ ...meta, language: 'isiXhosa' }).success).toBe(false);
-    expect(languageMetaSchema.safeParse({ ...meta, extra: 1 }).success).toBe(false);
+  it('rejects an id that is not lowercase words joined by "-"', () => {
+    const file: any = topicsFile();
+    file.topics[0].id = 'Place_Value';
+    expect(ok(topicsFileSchema, file)).toBe(false);
+  });
+  it('rejects unknown keys', () => {
+    const file: any = topicsFile();
+    file.topics[0].colour = 'red';
+    expect(ok(topicsFileSchema, file)).toBe(false);
+  });
+  it('needs the subject name', () => {
+    const file: any = topicsFile();
+    delete file.title;
+    expect(ok(topicsFileSchema, file)).toBe(false);
   });
 });
 
-describe('unitSchema', () => {
-  it('accepts a valid draft unit', () => {
-    expect(unitSchema.safeParse(validUnit()).success).toBe(true);
+describe('curriculum/<country>/<subject>.yaml', () => {
+  it('accepts the fixture', () => expect(ok(curriculumFileSchema, curriculumFile())).toBe(true));
+  it('rejects a skill id without its topic', () => {
+    const file: any = curriculumFile();
+    file.units[0].skills = ['count-objects'];
+    expect(ok(curriculumFileSchema, file)).toBe(false);
   });
-
-  it('allows ai_written text in a draft unit', () => {
-    const unit = validUnit();
-    unit.glossary.push({ id: 'w2', en: 'a', local: 'b', status: 'ai_written' } as never);
-    expect(unitSchema.safeParse(unit).success).toBe(true);
+  it('rejects a unit without goals', () => {
+    const file: any = curriculumFile();
+    file.units[0].goals = [];
+    expect(ok(curriculumFileSchema, file)).toBe(false);
   });
-
-  it('fails a published unit that contains anything but verified text', () => {
-    const unit = { ...validUnit(), status: 'published' };
-    const result = unitSchema.safeParse(unit);
-    expect(result.success).toBe(false);
-    expect(messages(result).join('\n')).toMatch(/published/);
+  it('rejects a plan kind other than revision or assessment', () => {
+    const file: any = curriculumFile();
+    file.plan[0].items[2] = { kind: 'holiday', time: 1 };
+    expect(ok(curriculumFileSchema, file)).toBe(false);
   });
-
-  it('accepts a published unit when everything is verified', () => {
-    const unit = {
-      ...validUnit(),
-      status: 'published',
-      title: sentence('title', 'verified'),
-      lessons: [{ type: 'meaning', heading: sentence('s1T', 'verified'), body: sentence('s1P', 'verified') }],
-      glossary: [{ id: 'w1', en: 'numerator', local: 'x', status: 'verified', source: 'dictionary' }],
-    };
-    expect(unitSchema.safeParse(unit).success).toBe(true);
+  it('rejects a plan item with both units and kind', () => {
+    const file: any = curriculumFile();
+    file.plan[0].items[2] = { kind: 'revision', units: ['counting'], time: 1 };
+    expect(ok(curriculumFileSchema, file)).toBe(false);
   });
-
-  it('does not allow attested or conflict on a sentence (terms only)', () => {
-    for (const status of ['attested', 'conflict']) {
-      const unit = { ...validUnit(), title: { ...sentence('title'), status } };
-      expect(unitSchema.safeParse(unit).success).toBe(false);
-    }
+  it('rejects unknown keys at the top', () => {
+    expect(ok(curriculumFileSchema, { ...curriculumFile(), colour: 'blue' })).toBe(false);
   });
+});
 
-  it('rejects duplicate ids, because review notes refer to ids', () => {
-    const unit = validUnit();
-    unit.lessons[0]!.body.id = 'title';
-    expect(messages(unitSchema.safeParse(unit)).join('\n')).toMatch(/duplicate id "title"/);
+describe('content/<c>/<l>/<subject>/grade<N>/<topic>.json', () => {
+  it('accepts the fixture', () => expect(ok(unitContentSchema, unitContent())).toBe(true));
+  it('takes 1 to 3 sentences in a text block', () => {
+    const unit: any = unitContent();
+    unit.lessons[0].blocks[0].sentences = [1, 2, 3, 4].map((n) => sentence(`s${n}`, 'Short.'));
+    expect(ok(unitContentSchema, unit)).toBe(false);
+    unit.lessons[0].blocks[0].sentences = [];
+    expect(ok(unitContentSchema, unit)).toBe(false);
   });
-
-  it('rejects a glossary source that is not listed in sources', () => {
-    const unit = validUnit();
-    unit.glossary[0]!.source = 'nowhere';
-    expect(messages(unitSchema.safeParse(unit)).join('\n')).toMatch(/unknown source "nowhere"/);
+  it('takes 2 or 3 questions in a try block', () => {
+    const unit: any = unitContent();
+    unit.lessons[0].blocks[2].count = 5;
+    expect(ok(unitContentSchema, unit)).toBe(false);
   });
+  it('rejects an unknown block type', () => {
+    const unit: any = unitContent();
+    unit.lessons[0].blocks.push({ type: 'video', src: 'x' });
+    expect(ok(unitContentSchema, unit)).toBe(false);
+  });
+  it('rejects a title or goals in the unit file (they live in curriculum.json)', () => {
+    expect(ok(unitContentSchema, { ...unitContent(), title: sentence('t', 'Fractions') })).toBe(false);
+  });
+  it('rejects a source that is not https', () => {
+    const unit: any = unitContent();
+    unit.sources = [{ id: 'a', title: 'A', url: 'http://example.org/' }];
+    expect(ok(unitContentSchema, unit)).toBe(false);
+  });
+  it('rejects a sentence status only terms may have', () => {
+    const unit: any = unitContent();
+    unit.lessons[0].heading.status = 'attested';
+    expect(ok(unitContentSchema, unit)).toBe(false);
+  });
+});
 
-  it('rejects non-https source urls and unknown keys', () => {
-    const unit = validUnit();
-    unit.sources[0]!.url = 'javascript:alert(1)';
-    expect(unitSchema.safeParse(unit).success).toBe(false);
-    expect(unitSchema.safeParse({ ...validUnit(), typo: true }).success).toBe(false);
+describe('words.json and curriculum.json', () => {
+  it('accepts the fixtures', () => {
+    expect(ok(wordsFileSchema, wordsFile())).toBe(true);
+    expect(ok(curriculumTranslationSchema, translation())).toBe(true);
+  });
+  it('rejects a unit key that is not "<grade>/<topic>"', () => {
+    const file: any = translation();
+    file.units['grade2-fractions'] = file.units['2/fractions'];
+    expect(ok(curriculumTranslationSchema, file)).toBe(false);
+  });
+});
+
+describe('parseCurriculumYaml', () => {
+  it('reads YAML', () => {
+    expect(parseCurriculumYaml('grades: [1, 2]\n')).toEqual({ data: { grades: [1, 2] }, problems: [] });
+  });
+  it('reports a text cut at a comma, and where', () => {
+    const { problems } = parseCurriculumYaml('models:\n  - {id: chance, title: Coin, die or spinner}\n');
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^models\[0\] "chance": "die or spinner" has no value \(title read as "Coin"\)/);
+  });
+  it('reports any other empty value, also inside params', () => {
+    const { problems } = parseCurriculumYaml('title:\nunits:\n  - {topic: place-value, params: {digits: }}\n');
+    expect(problems).toEqual([
+      expect.stringMatching(/^top level: "title" has no value\./),
+      expect.stringMatching(/^units\[0\]\.params: "digits" has no value\./),
+    ]);
+  });
+  it('keeps a quoted text whole', () => {
+    expect(parseCurriculumYaml('m: {title: "Coin, die or spinner"}\n')).toEqual({ data: { m: { title: 'Coin, die or spinner' } }, problems: [] });
   });
 });

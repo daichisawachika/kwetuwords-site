@@ -1,0 +1,87 @@
+---
+// Glossary: every term of this language and subject, in English ABC order (SPEC 6).
+import Crumbs from '../../../../components/Crumbs.astro';
+import LangSwitch from '../../../../components/LangSwitch.astro';
+import Base from '../../../../layouts/Base.astro';
+import { languageSwitch, type CountrySite, type LanguageSite, type SubjectSite } from '../../../../lib/catalog';
+import { loadSite } from '../../../../lib/content';
+
+interface Props {
+  country: CountrySite;
+  language: LanguageSite;
+  subject: SubjectSite;
+}
+
+export async function getStaticPaths() {
+  const countries = await loadSite();
+  return countries.flatMap((country) =>
+    country.languages.flatMap((language) =>
+      language.subjects.map((subject) => ({
+        params: { country: country.country, language: language.meta.language, subject: subject.id },
+        props: { country, language, subject },
+      })),
+    ),
+  );
+}
+
+const { country, language, subject } = Astro.props;
+const lang = language.meta.language;
+const switchOptions = languageSwitch(country, lang, (other) => other.subjects.find((s) => s.id === subject.id)?.wordsUrl ?? null);
+const unchecked = subject.words.some((w) => w.term.status !== 'verified');
+const sourceTitle = new Map(subject.wordSources.map((s) => [s.id, s.title]));
+---
+
+<Base
+  title={`${subject.title} words · ${language.meta.language_name}`}
+  description={`${subject.title} words in ${language.meta.language_name} and English.`}
+>
+  <Crumbs
+    items={[
+      { label: 'Home', href: '/' },
+      { label: language.meta.language_name, href: language.url, lang },
+      { label: subject.title, href: subject.url },
+      { label: 'Words' },
+    ]}
+  />
+  <LangSwitch options={switchOptions} />
+
+  <h1>{subject.title} words</h1>
+  <p class="lead"><span lang={lang}>{language.meta.language_name}</span> and English</p>
+
+  {
+    unchecked && (
+      <p class="notice" role="note">
+        <strong>Not checked yet.</strong> Some words have not been checked by a native speaker.
+      </p>
+    )
+  }
+
+  {subject.words.length === 0 && <p>No words have been added yet.</p>}
+  {
+    subject.words.length > 0 && (
+      <dl class="glossary">
+        {subject.words.map(({ term }) => (
+          <div id={term.id}>
+            <dt lang="en">{term.en}</dt>
+            <dd lang={lang}>{term.local}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  {
+    subject.wordSources.length > 0 && (
+      <>
+        <h2>Sources</h2>
+        <ul>
+          {subject.wordSources.map((s) => (
+            <li>
+              <a href={s.url}>{sourceTitle.get(s.id)}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</Base>

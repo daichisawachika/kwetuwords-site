@@ -1,21 +1,24 @@
-// Data format of everything under content/. Pure zod, no Astro runtime imports,
-// so Vitest can test it directly.
+// Data formats (docs/SPEC.md chapter 10). Pure zod, no Astro runtime imports,
+// so Vitest can test them directly. Cross-file rules live in checks.ts.
 import { z } from 'astro/zod';
 
-/** Status of a sentence. Terms may additionally be `attested` or `conflict`. */
 export const SENTENCE_STATUSES = ['verified', 'ai_written'] as const;
 export const TERM_STATUSES = ['verified', 'ai_written', 'attested', 'conflict'] as const;
 export const UNIT_STATUSES = ['draft', 'published'] as const;
+export const PLAN_KINDS = ['revision', 'assessment'] as const;
 
 const nonEmpty = z.string().min(1);
+/** Ids used in URLs and data: lowercase words joined by hyphens, e.g. "add-subtract", "shapes-2d". */
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be lowercase words joined by "-"');
+/** Skill ids: "<topic>.<skill>", e.g. "fractions.add-sub". */
+export const skillIdSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+(-[a-z0-9]+)*$/, 'must be "<topic>.<skill>"');
+const positiveInt = z.number().int().positive();
+const grade = z.number().int().min(0);
+const params = z.record(z.string(), z.unknown());
 
-/** content/<country>/<language>/meta.json */
-export const languageMetaSchema = z.strictObject({
-  country: z.string().regex(/^[a-z]{2}$/, 'country must be a 2-letter lowercase code, e.g. "za"'),
-  country_name: nonEmpty,
-  language: z.string().regex(/^[a-z]{2,3}$/, 'language must be a 2-3 letter lowercase code, e.g. "xh"'),
-  language_name: nonEmpty,
-});
+// ------------------------------------------------------------------ text
 
 export const sentenceSchema = z.strictObject({
   id: nonEmpty,
@@ -38,79 +41,166 @@ export const sourceSchema = z.strictObject({
   url: z.url({ protocol: /^https$/ }),
 });
 
-export const lessonSchema = z.strictObject({
-  type: nonEmpty,
-  heading: sentenceSchema,
-  body: sentenceSchema,
+// ------------------------------------------------- content/<c>/<l>/meta.json
+
+export const languageMetaSchema = z.strictObject({
+  country: z.string().regex(/^[a-z]{2}$/, 'country must be a 2-letter lowercase code, e.g. "za"'),
+  country_name: nonEmpty,
+  language: z.string().regex(/^[a-z]{2,3}$/, 'language must be a 2-3 letter lowercase code, e.g. "xh"'),
+  language_name: nonEmpty,
 });
 
-export const unitSchema = z
-  .strictObject({
-    status: z.enum(UNIT_STATUSES),
-    subject: nonEmpty,
-    grade: z.number().int().min(0),
-    title: sentenceSchema,
-    lessons: z.array(lessonSchema),
-    practice: z.array(nonEmpty),
-    glossary: z.array(termSchema),
-    sources: z.array(sourceSchema),
-  })
-  .superRefine((unit, ctx) => {
-    // Sentences and terms share one id space: review notes refer to them by id.
-    const seen = new Map<string, string>();
-    const items = [
-      { path: ['title'], item: unit.title },
-      ...unit.lessons.flatMap((lesson, i) => [
-        { path: ['lessons', i, 'heading'], item: lesson.heading },
-        { path: ['lessons', i, 'body'], item: lesson.body },
-      ]),
-      ...unit.glossary.map((item, i) => ({ path: ['glossary', i], item })),
-    ];
-    for (const { path, item } of items) {
-      if (seen.has(item.id)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: [...path, 'id'],
-          message: `duplicate id "${item.id}" (already used at ${seen.get(item.id)})`,
-        });
-      } else {
-        seen.set(item.id, path.join('.'));
-      }
-    }
+// ------------------------------------------- curriculum/topics/<subject>.yaml (10.1)
 
-    const sourceIds = new Set<string>();
-    unit.sources.forEach((source, i) => {
-      if (sourceIds.has(source.id)) {
-        ctx.addIssue({ code: 'custom', path: ['sources', i, 'id'], message: `duplicate source id "${source.id}"` });
-      }
-      sourceIds.add(source.id);
-    });
-    unit.glossary.forEach((term, i) => {
-      if (term.source !== undefined && !sourceIds.has(term.source)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['glossary', i, 'source'],
-          message: `unknown source "${term.source}" (add it to "sources")`,
-        });
-      }
-    });
+export const topicsFileSchema = z.strictObject({
+  subject: slug,
+  /** the subject's name on the pages, e.g. "Maths" */
+  title: nonEmpty,
+  strands: z.array(z.strictObject({ id: slug, title: nonEmpty })).min(1),
+  models: z.array(z.strictObject({ id: slug, title: nonEmpty })),
+  topics: z
+    .array(
+      z.strictObject({
+        id: slug,
+        strand: slug,
+        title: nonEmpty,
+        after: z.array(slug).optional(),
+        models: z.array(slug),
+        /** param name -> what it means */
+        params: z.record(z.string(), nonEmpty),
+        skills: z
+          .array(
+            z.strictObject({
+              id: slug,
+              title: nonEmpty,
+              check: z.enum(['auto', 'none']),
+              data: slug.optional(),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .min(1),
+});
 
-    // A published unit may contain only verified home-language text.
-    if (unit.status === 'published') {
-      for (const { path, item } of items) {
-        if (item.status !== 'verified') {
-          ctx.addIssue({
-            code: 'custom',
-            path: [...path, 'status'],
-            message: `unit is "published" but "${item.id}" is "${item.status}"; only "verified" is allowed`,
-          });
-        }
-      }
-    }
-  });
+// ----------------------------------------- curriculum/<country>/<subject>.yaml (10.2)
+
+export const curriculumUnitSchema = z.strictObject({
+  grade,
+  topic: slug,
+  title: nonEmpty.optional(),
+  goals: z.array(nonEmpty).min(1),
+  skills: z.array(skillIdSchema).min(1),
+  params: params.optional(),
+  words: z.array(nonEmpty),
+  ref: z.strictObject({
+    source: nonEmpty,
+    topics: z.array(nonEmpty).min(1),
+    pages: z.array(positiveInt).min(1),
+  }),
+});
+
+export const planUnitItemSchema = z.strictObject({
+  units: z.array(slug).min(1),
+  time: z.number().positive(),
+  focus: nonEmpty.optional(),
+  /** per unit (topic id): params for this term, replacing the unit params */
+  params: z.record(slug, params).optional(),
+  /** per unit (topic id): the skills taught in this term */
+  skills: z.record(slug, z.array(skillIdSchema).min(1)).optional(),
+});
+
+export const planKindItemSchema = z.strictObject({
+  kind: z.enum(PLAN_KINDS),
+  time: z.number().positive(),
+});
+
+export const planItemSchema = z.union([planUnitItemSchema, planKindItemSchema]);
+
+export const curriculumFileSchema = z.strictObject({
+  id: nonEmpty,
+  country: z.string().regex(/^[a-z]{2}$/),
+  subject: slug,
+  grade_label: nonEmpty,
+  grades: z.array(grade).min(1),
+  period: z.strictObject({ label: nonEmpty, count: positiveInt }),
+  number_format: z.strictObject({ decimal: nonEmpty, group: z.string() }),
+  currency: z.strictObject({
+    code: z.string().regex(/^[A-Z]{3}$/),
+    major: nonEmpty,
+    minor: nonEmpty,
+    minor_per_major: positiveInt,
+  }),
+  time: z.array(z.strictObject({ grades: z.array(grade).min(1), unit: nonEmpty, per_term: z.number().positive() })).min(1),
+  sources: z.array(
+    z.strictObject({
+      id: nonEmpty,
+      title: nonEmpty,
+      publisher: nonEmpty,
+      year: positiveInt,
+      grades: z.array(grade),
+      note: nonEmpty.optional(),
+    }),
+  ),
+  units: z.array(curriculumUnitSchema).min(1),
+  plan: z.array(z.strictObject({ grade, term: positiveInt, items: z.array(planItemSchema).min(1) })),
+});
+
+// ------------------------------- content/<c>/<l>/<subject>/grade<N>/<topic>.json (10.3)
+
+const blockSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('text'), sentences: z.array(sentenceSchema).min(1).max(3) }),
+  z.strictObject({ type: z.literal('model'), model: slug, props: params, alt: sentenceSchema }),
+  z.strictObject({
+    type: z.literal('steps'),
+    model: slug,
+    steps: z.array(z.strictObject({ props: params, text: sentenceSchema })).min(1),
+  }),
+  z.strictObject({ type: z.literal('try'), skill: skillIdSchema, count: z.number().int().min(2).max(3) }),
+]);
+
+export const unitContentSchema = z.strictObject({
+  status: z.enum(UNIT_STATUSES),
+  lessons: z.array(
+    z.strictObject({
+      id: slug,
+      skill: skillIdSchema,
+      heading: sentenceSchema,
+      blocks: z.array(blockSchema).min(1),
+    }),
+  ),
+  practice: z.array(skillIdSchema).optional(),
+  sources: z.array(sourceSchema),
+});
+
+// ------------------------------------ content/<c>/<l>/<subject>/words.json (10.4)
+
+export const wordsFileSchema = z.strictObject({
+  terms: z.array(termSchema),
+  sources: z.array(sourceSchema),
+});
+
+// ------------------------------- content/<c>/<l>/<subject>/curriculum.json (10.6)
+
+export const curriculumTranslationSchema = z.strictObject({
+  strands: z.record(slug, sentenceSchema),
+  /** key: "<grade>/<topic>" */
+  units: z.record(
+    z.string().regex(/^\d+\/[a-z0-9]+(-[a-z0-9]+)*$/, 'key must be "<grade>/<topic>"'),
+    z.strictObject({ title: sentenceSchema, goals: z.array(sentenceSchema) }),
+  ),
+});
 
 export type LanguageMeta = z.infer<typeof languageMetaSchema>;
 export type Sentence = z.infer<typeof sentenceSchema>;
 export type Term = z.infer<typeof termSchema>;
-export type Unit = z.infer<typeof unitSchema>;
+export type Source = z.infer<typeof sourceSchema>;
+export type TopicsFile = z.infer<typeof topicsFileSchema>;
+export type Topic = TopicsFile['topics'][number];
+export type CurriculumFile = z.infer<typeof curriculumFileSchema>;
+export type CurriculumUnit = z.infer<typeof curriculumUnitSchema>;
+export type PlanItem = z.infer<typeof planItemSchema>;
+export type UnitContent = z.infer<typeof unitContentSchema>;
+export type WordsFile = z.infer<typeof wordsFileSchema>;
+export type CurriculumTranslation = z.infer<typeof curriculumTranslationSchema>;
 export type UnitStatus = (typeof UNIT_STATUSES)[number];

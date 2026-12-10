@@ -1,0 +1,32 @@
+---
+// Plain links to the same page in the other languages of this country (SPEC 6).
+// Renders nothing when only one language has the page. Works without JavaScript.
+interface Props {
+  options: { language: string; name: string; url: string; current: boolean }[];
+}
+const { options } = Astro.props;
+---
+
+{
+  options.length > 1 && (
+    <nav class="lang-switch" aria-label="Language">
+      <ul>
+        {options.map((o) =>
+          o.current ? (
+            <li>
+              <span class="lang-current" aria-current="page" lang={o.language}>
+                {o.name}
+              </span>
+            </li>
+          ) : (
+            <li>
+              <a href={o.url} lang={o.language} hreflang={o.language}>
+                {o.name}
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+    </nav>
+  )
+}

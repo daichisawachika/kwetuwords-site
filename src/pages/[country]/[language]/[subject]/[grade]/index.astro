@@ -1,0 +1,210 @@
+---
+// Grade page: the map of units (SPEC 7). Two views on one page, no JavaScript needed:
+// by strand (unit cards) and by term (teaching order and time from the curriculum plan).
+import Bi from '../../../../../components/Bi.astro';
+import Crumbs from '../../../../../components/Crumbs.astro';
+import LangSwitch from '../../../../../components/LangSwitch.astro';
+import Base from '../../../../../layouts/Base.astro';
+import {
+  formatTime,
+  hasUnchecked,
+  languageSwitch,
+  STATUS_LABEL,
+  type CountrySite,
+  type GradeMap,
+  type LanguageSite,
+  type SubjectSite,
+  type UnitCard,
+} from '../../../../../lib/catalog';
+import { loadSite } from '../../../../../lib/content';
+
+interface Props {
+  country: CountrySite;
+  language: LanguageSite;
+  subject: SubjectSite;
+  grade: GradeMap;
+}
+
+export async function getStaticPaths() {
+  const countries = await loadSite();
+  return countries.flatMap((country) =>
+    country.languages.flatMap((language) =>
+      language.subjects.flatMap((subject) =>
+        subject.grades.map((grade) => ({
+          params: {
+            country: country.country,
+            language: language.meta.language,
+            subject: subject.id,
+            grade: `grade${grade.grade}`,
+          },
+          props: { country, language, subject, grade },
+        })),
+      ),
+    ),
+  );
+}
+
+const { country, language, subject, grade } = Astro.props;
+const lang = language.meta.language;
+const switchOptions = languageSwitch(
+  country,
+  lang,
+  (other) => other.subjects.find((s) => s.id === subject.id)?.grades.find((g) => g.grade === grade.grade)?.url ?? null,
+);
+const allCards = grade.strands.flatMap((s) => s.units);
+const unchecked = hasUnchecked([...grade.strands.map((s) => s.title), ...allCards.map((c) => c.title)]);
+const time = (n: number) => formatTime(n, grade.timeUnit);
+const termMarks = (card: UnitCard) => card.terms.map((t) => `${grade.termPrefix}${t}`).join(' ');
+const termWords = (card: UnitCard) =>
+  `Taught in ${grade.periodLabel} ${card.terms.slice(0, -1).join(', ')}${card.terms.length > 1 ? ' and ' : ''}${card.terms.at(-1) ?? ''}`;
+---
+
+<Base
+  title={`${grade.label} ${subject.title} · ${language.meta.language_name}`}
+  description={`The ${grade.label} ${subject.title} units, by strand and by term.`}
+>
+  <Crumbs
+    items={[
+      { label: 'Home', href: '/' },
+      { label: language.meta.language_name, href: language.url, lang },
+      { label: subject.title, href: subject.url },
+      { label: grade.label },
+    ]}
+  />
+  <LangSwitch options={switchOptions} />
+
+  <h1>{grade.label}</h1>
+  <p class="lead">{subject.title} · {grade.counts.units} units</p>
+  <ul class="strand-counts" aria-label="Units in each strand">
+    {
+      grade.strands.map((group) => (
+        <li>
+          <Bi text={group.title} lang={lang} />
+          <span class="count">{group.units.length}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <nav class="jump" aria-label="On this page">
+    <a href="#by-strand">By strand</a>
+    <a href="#by-term">By term</a>
+  </nav>
+
+  {
+    unchecked && (
+      <p class="notice" role="note">
+        <strong>Draft.</strong> The home-language text on this page is written by AI and has not been checked by a native
+        speaker.
+      </p>
+    )
+  }
+
+  <section id="by-strand" aria-labelledby="by-strand-h">
+    <h2 id="by-strand-h">By strand</h2>
+    {
+      grade.strands.map((group) => (
+        <section aria-labelledby={`strand-${group.id}`}>
+          <h3 id={`strand-${group.id}`}>
+            <Bi text={group.title} lang={lang} />
+          </h3>
+          <ul class="cards">
+            {group.units.map((card) => {
+              const body = (
+                <>
+                  <span class="unit-title">
+                    <Bi text={card.title} lang={lang} />
+                  </span>
+                  <span class="unit-meta">
+                    <span class={`status status-${card.status}`}>{STATUS_LABEL[card.status]}</span>
+                    <span class="terms" title={termWords(card)} aria-label={termWords(card)}>
+                      {termMarks(card)}
+                    </span>
+                  </span>
+                </>
+              );
+              return (
+                <li data-unit={card.key}>
+                  {card.url ? (
+                    <a class="card unit" href={card.url}>
+                      {body}
+                    </a>
+                  ) : (
+                    <div class="card unit static">{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
+    }
+  </section>
+
+  <section id="by-term" aria-labelledby="by-term-h">
+    <h2 id="by-term-h">By term</h2>
+    <p class="muted">The teaching order and time for each term. Time is in {grade.timeUnit}.</p>
+    {
+      grade.terms.map((term) => (
+        <section aria-labelledby={`term-${term.term}`}>
+          <h3 id={`term-${term.term}`}>
+            {term.label} <span class="sub">· {time(term.total)}</span>
+          </h3>
+          <table class="plan">
+            <thead>
+              <tr>
+                <th scope="col">Unit</th>
+                <th scope="col">Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {term.rows.map((row) =>
+                row.kind === 'unit' ? (
+                  <tr data-term-unit={row.unit.key}>
+                    <td>
+                      {row.unit.url ? (
+                        <a href={row.unit.url}>
+                          <Bi text={row.unit.title} lang={lang} />
+                        </a>
+                      ) : (
+                        <Bi text={row.unit.title} lang={lang} />
+                      )}
+                      {row.focus && <span class="focus">{row.focus}</span>}
+                    </td>
+                    <td class="time">{time(row.time)}</td>
+                  </tr>
+                ) : row.kind === 'group' ? (
+                  <tr class="group">
+                    <td>
+                      <strong>{row.label}</strong>
+                      {row.focus && <span class="focus">{row.focus}</span>}
+                      <ul>
+                        {row.units.map((unit) => (
+                          <li data-term-unit={unit.key}>
+                            {unit.url ? (
+                              <a href={unit.url}>
+                                <Bi text={unit.title} lang={lang} />
+                              </a>
+                            ) : (
+                              <Bi text={unit.title} lang={lang} />
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                    <td class="time">{time(row.time)}</td>
+                  </tr>
+                ) : (
+                  <tr class="kind">
+                    <td>{row.kind === 'revision' ? 'Revision' : 'Assessment'}</td>
+                    <td class="time">{time(row.time)}</td>
+                  </tr>
+                ),
+              )}
+            </tbody>
+          </table>
+        </section>
+      ))
+    }
+  </section>
+</Base>

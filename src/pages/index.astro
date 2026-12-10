@@ -1,12 +1,14 @@
 ---
+import Crumbs from '../components/Crumbs.astro';
 import Base from '../layouts/Base.astro';
-import { loadCatalog } from '../lib/content';
+import { readyLabel } from '../lib/catalog';
+import { loadSite } from '../lib/content';
 
-const catalog = await loadCatalog();
-const unitsLabel = (n: number) => (n === 0 ? 'No units yet' : n === 1 ? '1 unit' : `${n} units`);
+const countries = await loadSite();
 ---
 
 <Base title="KwetuWords" description="Learning in the words of home. School materials in home languages, side by side with English.">
+  <Crumbs items={[{ label: 'Home' }]} />
   <h1>KwetuWords</h1>
   <p class="lead">Learning in the words of home.</p>
   <p>
@@ -20,9 +22,9 @@ const unitsLabel = (n: number) => (n === 0 ? 'No units yet' : n === 1 ? '1 unit'
   </div>
 
   <h2>Materials</h2>
-  {catalog.length === 0 && <p>No materials have been added yet.</p>}
+  {countries.length === 0 && <p>No materials have been added yet.</p>}
   {
-    catalog.map((country) => (
+    countries.map((country) => (
       <section aria-labelledby={`country-${country.country}`}>
         <h3 id={`country-${country.country}`}>{country.country_name}</h3>
         <ul class="cards">
@@ -30,7 +32,7 @@ const unitsLabel = (n: number) => (n === 0 ? 'No units yet' : n === 1 ? '1 unit'
             <li>
               <a class="card" href={language.url}>
                 <strong lang={language.meta.language}>{language.meta.language_name}</strong>
-                <span class="sub">{unitsLabel(language.unitCount)}</span>
+                <span class="sub">{readyLabel(language.counts)}</span>
               </a>
             </li>
           ))}

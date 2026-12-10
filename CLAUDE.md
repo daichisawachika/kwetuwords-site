@@ -1,7 +1,7 @@
 # KwetuWords
 
-母語の学習教材を、英語と並べて読めるサイト(`https://kwetuwords.com`)。最初の対象は南アフリカ(za)の isiXhosa(xh)。
-Astro + TypeScript の静的サイト。サイトは1つで、言語・国・単元は `content/` にJSONやフォルダを足して増やす。
+母語の学習教材を、英語と並べて読めるサイト(`https://kwetuwords.com`)。最初の対象は南アフリカ(za)の isiXhosa(xh)、教科は算数。
+Astro + TypeScript の静的サイト。国・言語・教科・学年は、コードをコピーせず、`curriculum/` と `content/` にデータを足して増やす。
 
 ## 守ること(毎回守る)
 
@@ -13,14 +13,38 @@ Astro + TypeScript の静的サイト。サイトは1つで、言語・国・単
 5. 個人情報を集めない。アカウント、Cookie、解析は使わない。`localStorage` は校閲メモと表示設定だけ。
 6. このリポジトリは公開される。元のPDF、抽出データ、APIキー、個人の連絡先を入れない。
 7. 公的機関のサイトに見える作りにしない。紋章や省庁のロゴを使わない。
+8. `curriculum/` に入れてよいのは、自分の言葉で書いた目標、用語、数の範囲、教える学期と時間の目安、
+   CAPSのトピック番号とページ番号だけ。CAPSの文は入れない。
 
 ## 構成
 
-- URL: `/<国コード>/<言語コード>/<gradeN>/<単元>/`(例: `/za/xh/grade6/fractions/`)。`za` は国、`xh` は言語。
-- 教材は `content/` のJSON。Content Collections(`src/content.config.ts`)でスキーマを検証する。
-  - `content/<国>/<言語>/meta.json`: 国名と言語名。画面の表示名はここから出し、コードに直接書かない。
-  - `content/<国>/<言語>/grade<N>/<単元>.json`: 単元。同じ国の中では、学年と単元のファイル名を言語間でそろえる。
-- データ形式とロジックは `src/lib/`(`schema.ts` がデータ形式、`catalog.ts` が一覧の組み立て)。Astro に依存させず、Vitest で直接テストする。
+### 4つの層
+
+| 層 | 置き場所 | 中身 |
+|---|---|---|
+| 共通 | `curriculum/topics/<教科>.yaml` | 領域、トピック、技能、図の部品(どの国・言語でも同じ) |
+| カリキュラム | `curriculum/<国>/<教科>.yaml` | 学年ごとの単元、目標(英語)、数の範囲、学期ごとの順番と時間(国ごと) |
+| 言語 | `content/<国>/<言語>/` | `meta.json`、`<教科>/curriculum.json`(題名と目標の訳)、`<教科>/words.json`(用語集)、`<教科>/grade<N>/<トピック>.json`(単元の説明文) |
+| コード | `src/models/`、`src/practice/<トピック>/<技能>.ts` | 図の部品、問題の生成(技能ごとに1つ。M3から) |
+
+- 単元は「1つのトピック × 1つの学年」。説明文がなくても、カリキュラムにあれば学年のページに「Coming soon」で出る。
+- ID: トピックID(`fractions`、URLに使う)、技能ID(`fractions.equivalent`)、図の部品ID、用語ID(英語を小文字にし空白を `-` にしたもの)。どれも変えない。
+- 学年と学期の数え方、数の書き方、通貨はカリキュラムのファイルに書く。コードに書かない。画面の国名・言語名は `meta.json` から出す。
+- `curriculum/` のYAMLは、ユーザーの指示なしに書き換えない。合わない点は直さずに報告する。
+
+### URL
+
+`/za/xh/`(言語)→ `/za/xh/maths/`(教科)→ `/za/xh/maths/grade6/`(学年の地図)→ `/za/xh/maths/grade6/fractions/`(単元、M3)。
+用語集は `/za/xh/maths/words/`。ほかに `/about/` と `/404.html`。URLはすべて英語のIDで、言語が変わっても同じ。
+
+### コード
+
+- `src/lib/`: Astro に依存させず、Vitest で直接テストする。
+  - `schema.ts`: データ形式(zod)。`yaml.ts`: カリキュラムのYAMLの読み込み(テストとビルドで同じものを使う)。
+    値が空の項目があればビルドを止める(`{...}` の中でコンマを含む文は、引用符で囲まないと切れる)。
+  - `checks.ts`: ファイルをまたぐ点検(仕様書 10.10)。`catalog.ts`: 点検を走らせ、ページに出すものを組み立てる。
+  - `content.ts`: Astro 側の読み込み(`loadSite()`)。点検にエラーがあればビルドを止め、警告は表示して通す。
+- `src/content.config.ts`: Content Collections。`content/` にどのページも読まないファイルがあってもビルドを止める。
 - UIフレームワークは使わない。動く部分は素の TypeScript。外部のフォント、CDN、解析スクリプトを読み込まない。
 - `astro.config.mjs` の `site` は `https://kwetuwords.com`。`base` は設定しない。`public/CNAME` を消さない。
 - `reference/` は参照用の置き場。ビルドにも公開にも含めない。
@@ -33,10 +57,12 @@ Astro + TypeScript の静的サイト。サイトは1つで、言語・国・単
 | `npm run verify` | 型検査 + Vitest + ビルド + `dist/` の点検。公開前に必ず通す(GitHub Actions も同じものを実行する) |
 | `npm run check` / `npm test` / `npm run build` / `npm run check:dist` | `verify` の各段階を単独で実行 |
 
-`scripts/check-dist.mjs` は、全ページの noindex、外部読み込みの禁止、リンク切れ、1ページ100KB以内などを点検する。
+- `scripts/check-dist.mjs` は、全ページの noindex、外部読み込みの禁止、リンク切れ、1ページ100KB以内、
+  必要なページがあること、学年の地図にカリキュラムの単元がすべて出ていることを点検する。
+- `tests/build.test.ts` は、プロジェクトを一時フォルダにコピーし、わざと壊したデータで `astro build` が止まることを確かめる。
 
 ## 進め方
 
-仕様書は `SPEC.md`(リポジトリには含めない。作業前にユーザーに場所を確認する)。
-段階 M1(土台)→ M2(単元)→ M3(印刷と校閲)→ M4(仕上げ)を **1つずつ** 進める。
+仕様書は `docs/SPEC.md`(第2版)。`docs/CURRICULUM.md` は単元と目標の一覧(読み物。ビルドには使わない)。
+段階 M1(土台、完了)→ M2(カリキュラムと地図)→ M3(単元の型と分数)→ M4(印刷と校閲)→ M5(仕上げ)を **1つずつ** 進める。
 各段階の終わりにテストを実行し、できたこと・未確認のこと・人がやる作業を報告して止まる。次の段階には勝手に進まない。

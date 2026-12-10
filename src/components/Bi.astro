@@ -1,0 +1,25 @@
+---
+// Home language and English side by side. Only English when there is no home-language text to show.
+import type { Bi } from '../lib/catalog';
+
+interface Props {
+  text: Bi;
+  lang: string;
+}
+const { text, lang } = Astro.props;
+---
+
+{
+  text.local ? (
+    <span class="bi">
+      <span class="bi-local" lang={lang}>
+        {text.local}
+      </span>
+      <span class="bi-en" lang="en">
+        {text.en}
+      </span>
+    </span>
+  ) : (
+    <span lang="en">{text.en}</span>
+  )
+}

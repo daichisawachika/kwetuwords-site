@@ -1,17 +1,18 @@
 ---
+// Language top: choose a subject.
+import Crumbs from '../../../components/Crumbs.astro';
 import Base from '../../../layouts/Base.astro';
-import { loadCatalog } from '../../../lib/content';
-import { localText } from '../../../lib/catalog';
-import type { CountryEntry, LanguageEntry } from '../../../lib/catalog';
+import { readyLabel, type CountrySite, type LanguageSite } from '../../../lib/catalog';
+import { loadSite } from '../../../lib/content';
 
 interface Props {
-  country: CountryEntry;
-  language: LanguageEntry;
+  country: CountrySite;
+  language: LanguageSite;
 }
 
 export async function getStaticPaths() {
-  const catalog = await loadCatalog();
-  return catalog.flatMap((country) =>
+  const countries = await loadSite();
+  return countries.flatMap((country) =>
     country.languages.map((language) => ({
       params: { country: country.country, language: language.meta.language },
       props: { country, language },
@@ -21,62 +22,29 @@ export async function getStaticPaths() {
 
 const { country, language } = Astro.props;
 const lang = language.meta.language;
-const hasDraft = language.grades.some((group) => group.units.some((unit) => unit.status === 'draft'));
 ---
 
 <Base
   title={`${language.meta.language_name} · ${country.country_name}`}
-  description={`Learning materials in ${language.meta.language_name}, side by side with English.`}
+  description={`School materials in ${language.meta.language_name}, side by side with English.`}
 >
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <ol>
-      <li><a href="/">Home</a></li>
-      <li>{country.country_name}</li>
-      <li aria-current="page"><span lang={lang}>{language.meta.language_name}</span></li>
-    </ol>
-  </nav>
+  <Crumbs items={[{ label: 'Home', href: '/' }, { label: language.meta.language_name, lang }]} />
 
   <h1 lang={lang}>{language.meta.language_name}</h1>
   <p class="lead">{country.country_name} · side by side with English</p>
 
-  {
-    hasDraft && (
-      <p class="notice" role="note">
-        <strong>Draft.</strong> The home-language text in draft units is written by AI and has not been checked by a
-        native speaker.
-      </p>
-    )
-  }
-
-  {language.grades.length === 0 && <p>No materials have been added yet.</p>}
-  {
-    language.grades.map((group) => (
-      <section aria-labelledby={`grade-${group.grade}`}>
-        <h2 id={`grade-${group.grade}`}>Grade {group.grade}</h2>
-        <ul class="cards">
-          {group.units.map((unit) => {
-            const local = localText(unit.status, unit.title);
-            return (
-              <li>
-                <a class="card" href={unit.url}>
-                  <span>
-                    <strong>{unit.title.en}</strong>
-                    {local && (
-                      <>
-                        <br />
-                        <span class="sub" lang={lang}>
-                          {local}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                  {unit.status === 'draft' && <span class="badge">Draft</span>}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    ))
-  }
+  <h2>Choose a subject</h2>
+  {language.subjects.length === 0 && <p>No subjects have been added yet.</p>}
+  <ul class="cards">
+    {
+      language.subjects.map((subject) => (
+        <li>
+          <a class="card" href={subject.url}>
+            <strong>{subject.title}</strong>
+            <span class="sub">{readyLabel(subject.counts)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </Base>

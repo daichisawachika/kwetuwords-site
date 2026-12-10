@@ -1,8 +1,10 @@
 ---
+import Crumbs from '../components/Crumbs.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="About" description="What KwetuWords is, how the materials are made, and what has not been checked yet.">
+  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
   <h1>About</h1>
   <p class="lead">Learning in the words of home.</p>
 

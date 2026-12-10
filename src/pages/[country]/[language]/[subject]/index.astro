@@ -1,0 +1,71 @@
+---
+// Subject top: grade cards and the glossary link.
+import Crumbs from '../../../../components/Crumbs.astro';
+import LangSwitch from '../../../../components/LangSwitch.astro';
+import Base from '../../../../layouts/Base.astro';
+import { languageSwitch, readyLabel, type CountrySite, type LanguageSite, type SubjectSite } from '../../../../lib/catalog';
+import { loadSite } from '../../../../lib/content';
+
+interface Props {
+  country: CountrySite;
+  language: LanguageSite;
+  subject: SubjectSite;
+}
+
+export async function getStaticPaths() {
+  const countries = await loadSite();
+  return countries.flatMap((country) =>
+    country.languages.flatMap((language) =>
+      language.subjects.map((subject) => ({
+        params: { country: country.country, language: language.meta.language, subject: subject.id },
+        props: { country, language, subject },
+      })),
+    ),
+  );
+}
+
+const { country, language, subject } = Astro.props;
+const lang = language.meta.language;
+const switchOptions = languageSwitch(country, lang, (other) => other.subjects.find((s) => s.id === subject.id)?.url ?? null);
+---
+
+<Base
+  title={`${subject.title} · ${language.meta.language_name}`}
+  description={`${subject.title} in ${language.meta.language_name}, side by side with English.`}
+>
+  <Crumbs
+    items={[
+      { label: 'Home', href: '/' },
+      { label: language.meta.language_name, href: language.url, lang },
+      { label: subject.title },
+    ]}
+  />
+  <LangSwitch options={switchOptions} />
+
+  <h1>{subject.title}</h1>
+  <p class="lead"><span lang={lang}>{language.meta.language_name}</span> · {country.country_name}</p>
+
+  <h2>Grades</h2>
+  <ul class="cards">
+    {
+      subject.grades.map((grade) => (
+        <li>
+          <a class="card" href={grade.url}>
+            <strong>{grade.label}</strong>
+            <span class="sub">{readyLabel(grade.counts)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Words</h2>
+  <ul class="cards">
+    <li>
+      <a class="card" href={subject.wordsUrl}>
+        <strong>{subject.title} words</strong>
+        <span class="sub">{subject.words.length === 0 ? 'Coming soon' : `${subject.words.length} words`}</span>
+      </a>
+    </li>
+  </ul>
+</Base>

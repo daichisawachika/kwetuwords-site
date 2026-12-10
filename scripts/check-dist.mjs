@@ -1,14 +1,17 @@
-// Checks the built site in dist/ against the rules in CLAUDE.md.
-// Usage: node scripts/check-dist.mjs [distDir] [contentDir]
-// No dependencies. Exits with code 1 when anything is wrong.
+// Checks the built site in dist/ against the rules in CLAUDE.md, and that every grade map
+// shows every unit of the curriculum (read here on its own, not through the site code).
+// Usage: node scripts/check-dist.mjs [distDir] [contentDir] [curriculumDir]
+// Exits with code 1 when anything is wrong.
 import { existsSync } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.resolve(process.argv[2] ?? path.join(root, 'dist'));
 const contentDir = path.resolve(process.argv[3] ?? path.join(root, 'content'));
+const curriculumDir = path.resolve(process.argv[4] ?? path.join(root, 'curriculum'));
 
 const MAX_PAGE_BYTES = 100 * 1024; // HTML plus everything it loads
 const DOMAIN = 'kwetuwords.com';
@@ -136,20 +139,67 @@ async function main() {
   const files = await walk(distDir);
   const pages = files.filter((f) => f.endsWith('.html'));
 
-  // Required pages: the fixed ones, and one listing page per language found in content/.
-  const required = ['index.html', '404.html', 'about/index.html'];
+  // Languages found in content/ and curricula found in curriculum/<country>/<subject>.yaml.
+  const languages = [];
   if (existsSync(contentDir)) {
     for (const country of await readdir(contentDir, { withFileTypes: true })) {
       if (!country.isDirectory()) continue;
       for (const language of await readdir(path.join(contentDir, country.name), { withFileTypes: true })) {
         if (language.isDirectory() && existsSync(path.join(contentDir, country.name, language.name, 'meta.json'))) {
-          required.push(`${country.name}/${language.name}/index.html`);
+          languages.push({ country: country.name, language: language.name });
         }
+      }
+    }
+  }
+  const curricula = [];
+  if (existsSync(curriculumDir)) {
+    for (const country of await readdir(curriculumDir, { withFileTypes: true })) {
+      if (!country.isDirectory() || country.name === 'topics') continue;
+      for (const file of await readdir(path.join(curriculumDir, country.name))) {
+        if (!file.endsWith('.yaml')) continue;
+        const data = parseYaml(await readFile(path.join(curriculumDir, country.name, file), 'utf8'));
+        curricula.push({ country: country.name, subject: file.replace(/\.yaml$/, ''), grades: data?.grades ?? [], units: data?.units ?? [] });
+      }
+    }
+  }
+
+  // Required pages: the fixed ones, and for each language its top page and its subject pages.
+  const required = ['index.html', '404.html', 'about/index.html'];
+  const gradeMaps = [];
+  for (const { country, language } of languages) {
+    required.push(`${country}/${language}/index.html`);
+    for (const cur of curricula.filter((c) => c.country === country)) {
+      const base = `${country}/${language}/${cur.subject}`;
+      required.push(`${base}/index.html`, `${base}/words/index.html`);
+      for (const grade of cur.grades) {
+        const rel = `${base}/grade${grade}/index.html`;
+        required.push(rel);
+        gradeMaps.push({ rel, grade, units: cur.units.filter((u) => u.grade === grade).map((u) => `${grade}/${u.topic}`) });
       }
     }
   }
   for (const rel of required) {
     if (!existsSync(path.join(distDir, rel))) fail(path.join(distDir, rel), 'required page was not built');
+  }
+
+  // Every grade map shows each unit of its grade once in "By strand" and at least once in "By term".
+  let mappedUnits = 0;
+  for (const { rel, grade, units } of gradeMaps) {
+    const file = path.join(distDir, rel);
+    if (!existsSync(file)) continue;
+    const html = await readFile(file, 'utf8');
+    const cards = [...html.matchAll(/\sdata-unit="([^"]*)"/g)].map((m) => m[1]);
+    const termed = new Set([...html.matchAll(/\sdata-term-unit="([^"]*)"/g)].map((m) => m[1]));
+    for (const key of units) {
+      const n = cards.filter((c) => c === key).length;
+      if (n === 0) fail(file, `grade map is missing unit ${key} (By strand)`);
+      else if (n > 1) fail(file, `grade map shows unit ${key} ${n} times (By strand)`);
+      if (!termed.has(key)) fail(file, `grade map is missing unit ${key} (By term)`);
+    }
+    for (const key of new Set([...cards, ...termed])) {
+      if (!units.includes(key)) fail(file, `grade map shows ${key}, which is not a grade ${grade} unit of the curriculum`);
+    }
+    mappedUnits += units.length;
   }
 
   const cname = path.join(distDir, 'CNAME');
@@ -180,7 +230,8 @@ async function main() {
   }
   console.log(
     `check-dist: OK, ${pages.length} pages. All have noindex and lang, none loads anything external, ` +
-      `no broken links. Heaviest: ${path.relative(distDir, heaviest.file)} ` +
+      `no broken links. ${gradeMaps.length} grade maps show all ${mappedUnits} curriculum units. ` +
+      `Heaviest: ${path.relative(distDir, heaviest.file)} ` +
       `${(heaviest.bytes / 1024).toFixed(1)} KB (limit ${MAX_PAGE_BYTES / 1024} KB).`,
   );
 }

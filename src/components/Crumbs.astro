@@ -1,0 +1,27 @@
+---
+// Breadcrumbs: Home › isiXhosa › Maths › Grade 6. The last item is the current page.
+interface Props {
+  items: { label: string; href?: string; lang?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {
+      items.map((item, i) =>
+        i < items.length - 1 && item.href ? (
+          <li>
+            <a href={item.href} lang={item.lang}>
+              {item.label}
+            </a>
+          </li>
+        ) : (
+          <li aria-current="page">
+            <span lang={item.lang}>{item.label}</span>
+          </li>
+        ),
+      )
+    }
+  </ol>
+</nav>
